@@ -16,20 +16,24 @@ transaction hash. Each one was matched to the policy's own error code.
 - Web app: owner, invite, heir and lawyer screens. Browser tests on testnet cover a claim with
   a lawyer, a veto, spending, signing in again, stopping a plan, a reused invite link, adding,
   replacing and removing a lawyer, and a lock date that outlasts the waiting period
-- Fees paid by the app's relayer. The heir's account held no XLM before the claim
+- Fees paid by accounts the app's relayer controls. The heir's account held no XLM before the claim
 - Deployed to https://legacyx-app.vercel.app. Opening an account, adding test money and the relayer's
   refusal to spend its own funds were tested there
+- Invites on the live site use Supabase. Browser tests there covered a reused link, adding, replacing
+  and removing a lawyer, and starting a claim. Two of the 12 tests failed when several accounts
+  opened at once
+- The cause of those failures is fixed but not deployed yet. With three local servers sharing one
+  relayer, all 12 browser tests pass and 12 accounts opened at once all succeed
 
 ## Not proven yet
 
 - **Gate 2:** the full flow on a real phone, on a deployed site
 - The same claim with testnet USDC
-- The Supabase invite store. The project accepts the server key but still refuses the `invites`
-  table, so the live site can't make invites yet
+- A full claim on the live site, up to the heir receiving the money
 
 ## Next
 
-- Connect Supabase, then test on a phone
+- Deploy the relayer fix, rerun the browser tests on the live site, then test on a phone
 - Reminders, so an owner who forgets to check in hears about it
 - A second owner passkey, for a lost phone
 
@@ -46,5 +50,4 @@ transaction hash. Each one was matched to the policy's own error code.
 
 - Channels testnet key, in `.env` only
 - Testnet USDC
-- The grants at the end of `services/supabase/invites.sql`, run in the right project
 - Resend, a phone

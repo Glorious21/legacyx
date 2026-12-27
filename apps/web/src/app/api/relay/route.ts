@@ -2,7 +2,7 @@ import { route } from "@/lib/server/http";
 import { relayCall } from "@/lib/server/relay";
 import { RelayRefused } from "@/lib/server/relay-guard";
 
-export const maxDuration = 60;
+export const maxDuration = 120;
 
 export const POST = route("relay", 30, async ({ func, auth }) => {
   if (typeof func !== "string" || !Array.isArray(auth) || auth.length > 4 ||

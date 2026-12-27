@@ -6,10 +6,12 @@
 - **The account address comes from the passkey.** The salt is the hash of the credential id, so
   someone on a new device finds their account from the passkey alone. It also depends on the
   relayer's public key, which must not change once people have accounts.
-- **Our own relayer for now.** It is a testnet account that sends one transaction at a time, so
-  people queue behind each other. OpenZeppelin Channels would remove that limit.
+- **Our own relayer for now.** Stellar takes one waiting transaction per sending account, so the
+  relayer sends through eight accounts derived from its secret. Testnet's faucet funds them. If two
+  servers pick the same one, the losing transaction is sent again only once it can no longer land.
+  Mainnet has no faucet, so this would need funded accounts or OpenZeppelin Channels.
 - **Invites sit behind a small interface.** A local file is used in development and Supabase
-  elsewhere. The Supabase version has not been run against a real project.
+  elsewhere.
 - **The token is configuration.** It is testnet XLM until test USDC is available.
 - **Changing the heir means stopping the plan and making a new one.** The policy reads the heir
   from the account rule, so the two can never disagree.

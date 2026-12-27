@@ -25,12 +25,12 @@ monitor can never move funds. The policy has no admin key and no upgrade functio
 | Part | State |
 |---|---|
 | Policy contract | Built, 35 local tests |
-| Web app | Live at [legacyx-app.vercel.app](https://legacyx-app.vercel.app). Accounts and test money work there. Invites don't yet, so a full claim runs only on a local build |
+| Web app | Live at [legacyx-app.vercel.app](https://legacyx-app.vercel.app). Accounts, test money and invites work there. A full claim has only been run on a local build |
 | Full claim in the browser | Working on testnet, with [transaction hashes](docs/evidence/browser-claim.json) |
 | Passkeys | Tested with Chromium's virtual passkey device. Not tested on a phone yet |
-| Fees | Paid by our own testnet relayer. The heir needs no XLM |
+| Fees | Paid by testnet accounts our relayer controls. The heir needs no XLM |
 | USDC | Not tested yet. Runs so far used testnet XLM |
-| Invites on Supabase | Written, not run against a real project. Local runs use a file |
+| Invites on Supabase | Working on the live site. Local runs use a file |
 | Reminders, activity monitor service, USDC from other chains | Not built |
 
 Policy on testnet: `CDGAW4FCPHE5JIAWONDARBW6WZC643U6FN3WOZODS5FOJUMVJX4VMREM`

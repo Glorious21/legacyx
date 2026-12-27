@@ -20,7 +20,7 @@ export function checkCall(fn: xdr.HostFunction): { contract: string; method: str
 }
 
 /**
- * The relayer is the transaction source, so a "source account" credential would
+ * The relayer is the source of every operation, so a "source account" credential would
  * borrow the relayer's own authority, for example to send its funds away.
  * Every authorisation must therefore be a signature from somebody else.
  */

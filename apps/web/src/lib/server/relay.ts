@@ -1,6 +1,6 @@
 import "server-only";
 import {
-  Address, BASE_FEE, Keypair, Operation, TransactionBuilder, rpc, xdr,
+  type Account, Address, BASE_FEE, Keypair, Operation, TransactionBuilder, rpc, xdr,
 } from "@stellar/stellar-sdk";
 import { fromHex } from "../bytes";
 import { NETWORK, RELAYER, RPC_URL, TOKEN } from "../config";
@@ -8,11 +8,19 @@ import {
   accountAddress, accountSalt, accountWasmHash, addr, credentialIdOf, i128, map, passkeySigner, vec,
 } from "../encoding";
 import { ChainError, messageFor, policyErrorCode } from "../errors";
+import { channelKeys, withChannel } from "./channels";
+import { confirm, networkLookups } from "./confirm";
 import { checkAuth, checkCall, RelayRefused } from "./relay-guard";
+import { BUSY, retryWhileBusy } from "./retry";
 
 const server = new rpc.Server(RPC_URL);
 /** 5 XLM. Normal calls cost well under 1. */
 const MAX_FEE = 50_000_000n;
+/** Leaves time to confirm the transaction within the routes' 120 second limit. */
+const MAX_WAIT_MS = 60_000;
+/** The public RPC server's "retry later" answer. */
+const RPC_QUEUE_FULL = -32004;
+const FAUCET_URL = "https://friendbot.stellar.org";
 
 function relayer(): Keypair {
   const secret = process.env.RELAYER_SECRET;
@@ -26,48 +34,71 @@ function relayer(): Keypair {
 
 type Sent = { hash: string; returnValue: string | null };
 
-/** One transaction at a time: they all use the relayer's sequence number. */
-let queue: Promise<unknown> = Promise.resolve();
-function inTurn<T>(job: () => Promise<T>): Promise<T> {
-  const run = queue.then(job, job);
-  queue = run.catch(() => undefined);
-  return run;
+type Check = (entries: xdr.SorobanAuthorizationEntry[]) => void;
+
+/** Testnet's faucet sets a channel up on first use, and again after a network reset. */
+async function openChannel(channel: Keypair): Promise<Account | null> {
+  try {
+    return await server.getAccount(channel.publicKey());
+  } catch (err) {
+    if (!(err instanceof Error && /not found/i.test(err.message))) throw err;
+    await fetch(`${FAUCET_URL}?addr=${channel.publicKey()}`);
+    return null;
+  }
 }
 
-type Check = (entries: xdr.SorobanAuthorizationEntry[]) => void;
+/**
+ * The channel gives the sequence number and pays the fee. The relayer stays the operation's
+ * source, which is what lets `checkAuth` spot a call that borrows its authority.
+ */
+async function trySend(
+  operation: xdr.Operation, check: Check, key: Keypair, channel: Keypair,
+): Promise<Sent | typeof BUSY> {
+  const source = await openChannel(channel);
+  if (!source) return BUSY;
+  const tx = new TransactionBuilder(source, { fee: BASE_FEE, networkPassphrase: NETWORK })
+    .addOperation(operation)
+    .setTimeout(60)
+    .build();
+  const sim = await server.simulateTransaction(tx).catch((err: unknown): typeof BUSY => {
+    if ((err as { code?: number }).code === RPC_QUEUE_FULL) return BUSY;
+    throw err;
+  });
+  if (sim === BUSY) return BUSY;
+  if (rpc.Api.isSimulationError(sim)) {
+    const code = policyErrorCode(sim.events);
+    throw new ChainError(messageFor(code), code);
+  }
+  check(sim.result?.auth ?? []);
+  const ready = rpc.assembleTransaction(tx, sim).build();
+  if (BigInt(ready.fee) > MAX_FEE) throw new RelayRefused("This call costs too much to sponsor.");
+  ready.sign(channel, key);
+  const sent = await server.sendTransaction(ready);
+  // Another server instance is using this channel. This transaction was not accepted.
+  if (sent.status === "TRY_AGAIN_LATER" ||
+      (sent.status === "ERROR" && sent.errorResult?.result.type === "txBadSeq")) {
+    return BUSY;
+  }
+  if (sent.status === "ERROR") throw new ChainError(messageFor(null));
+  const done = await confirm(sent.hash, BigInt(ready.sequence), networkLookups(server, channel));
+  if (done === "replaced") return BUSY;
+  if (done === "unknown") {
+    throw new ChainError("The network is slow to confirm this. Reload in a minute to see if it went through.");
+  }
+  if (done.status !== "SUCCESS") throw new ChainError(messageFor(null));
+  return { hash: sent.hash, returnValue: done.returnValue?.toXdr("base64") ?? null };
+}
 
 async function send(operation: xdr.Operation, check: Check): Promise<Sent> {
   const key = relayer();
-  // Another server instance may take the same sequence number, so try again.
-  for (let attempt = 0; attempt < 3; attempt++) {
-    const source = await server.getAccount(key.publicKey());
-    const tx = new TransactionBuilder(source, { fee: BASE_FEE, networkPassphrase: NETWORK })
-      .addOperation(operation)
-      .setTimeout(60)
-      .build();
-    const sim = await server.simulateTransaction(tx);
-    if (rpc.Api.isSimulationError(sim)) {
-      const code = policyErrorCode(sim.events);
-      throw new ChainError(messageFor(code), code);
-    }
-    check(sim.result?.auth ?? []);
-    const ready = rpc.assembleTransaction(tx, sim).build();
-    if (BigInt(ready.fee) > MAX_FEE) throw new RelayRefused("This call costs too much to sponsor.");
-    ready.sign(key);
-    const sent = await server.sendTransaction(ready);
-    if (sent.status === "TRY_AGAIN_LATER" ||
-        (sent.status === "ERROR" && sent.errorResult?.result.type === "txBadSeq")) {
-      continue;
-    }
-    if (sent.status === "ERROR") throw new ChainError(messageFor(null));
-    const done = await server.pollTransaction(sent.hash, { attempts: 40, sleepStrategy: () => 1000 });
-    if (done.status === "NOT_FOUND") {
-      throw new ChainError("The network is slow to confirm this. Reload in a minute to see if it went through.");
-    }
-    if (done.status !== "SUCCESS") throw new ChainError(messageFor(null));
-    return { hash: sent.hash, returnValue: done.returnValue?.toXdr("base64") ?? null };
+  const channels = channelKeys(key);
+  const sent = await retryWhileBusy(async () =>
+    (await withChannel(channels, (channel) => trySend(operation, check, key, channel))) ?? BUSY,
+  Date.now() + MAX_WAIT_MS);
+  if (sent === BUSY) {
+    throw new ChainError("The network is busy. Nothing was changed. Try again in a moment.");
   }
-  throw new ChainError("The network is busy. Nothing was changed. Try again in a moment.");
+  return sent;
 }
 
 export async function relayCall(funcXdr: string, authXdr: string[]): Promise<Sent> {
@@ -81,7 +112,7 @@ export async function relayCall(funcXdr: string, authXdr: string[]): Promise<Sen
   }
   checkCall(func);
   checkAuth(auth);
-  return inTurn(() => send(Operation.invokeHostFunction({ func, auth }), checkAuth));
+  return send(Operation.invokeHostFunction({ func, auth, source: RELAYER }), checkAuth);
 }
 
 const ourOwnCall: Check = () => undefined;
@@ -101,26 +132,26 @@ export async function deployAccount(keyDataHex: string): Promise<{ account: stri
   const credentialId = credentialIdOf(keyData);
   const deployer = relayer().publicKey();
   const account = accountAddress(credentialId, deployer);
-  return inTurn(async () => {
-    if (!(await accountExists(account))) {
-      await send(Operation.createCustomContract({
-        address: new Address(deployer),
-        wasmHash: accountWasmHash(),
-        salt: accountSalt(credentialId),
-        constructorArgs: [vec([passkeySigner(keyData)]), map([])],
-      }), ourOwnCall);
-    }
-    return { account };
-  });
+  if (!(await accountExists(account))) {
+    await send(Operation.createCustomContract({
+      address: new Address(deployer),
+      wasmHash: accountWasmHash(),
+      salt: accountSalt(credentialId),
+      constructorArgs: [vec([passkeySigner(keyData)]), map([])],
+      source: deployer,
+    }), ourOwnCall);
+  }
+  return { account };
 }
 
 const TEST_FUNDS = 100_000_000n;
 
 export async function sendTestFunds(account: string): Promise<Sent> {
   if (!(await accountExists(account))) throw new RelayRefused("That account doesn't exist yet.");
-  return inTurn(() => send(Operation.invokeContractFunction({
+  return send(Operation.invokeContractFunction({
     contract: TOKEN,
     function: "transfer",
     args: [addr(relayer().publicKey()), addr(account), i128(TEST_FUNDS)],
-  }), ourOwnCall));
+    source: RELAYER,
+  }), ourOwnCall);
 }
