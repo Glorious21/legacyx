@@ -54,7 +54,7 @@ export function PlanSetup({ session, draft, onDraft, onCreated }: Props) {
   const select = (field: keyof typeof choices, label: string, hint: string) => (
     <label className="field">
       {label}
-      <select value={draft[field]} disabled={draft.demo}
+      <select value={draft[field]}
         onChange={(event) => onDraft({ [field]: Number(event.target.value) })}>
         {choices[field].map(([value, text]) => <option key={value} value={value}>{text}</option>)}
       </select>
@@ -93,10 +93,14 @@ export function PlanSetup({ session, draft, onDraft, onCreated }: Props) {
               onChange={(event) => onDraft({ demo: event.target.checked })} />
             Demo timing: a claim can start after 1 minute, with 1 minute to cancel it. The lawyer has 5 minutes to answer.
           </label>
-          {select("silenceDays", "How long can you be quiet?", "Check in at least this often, or a claim can start.")}
-          {select("challengeDays", "How long should you have to stop a claim?", "Your heir waits this long after a claim starts.")}
-          {draft.wantsLawyer &&
-            select("fallbackDays", "What if the lawyer never answers?", "After this much longer, a claim can start without them.")}
+          {draft.demo ? <p>To choose your own times, untick demo timing.</p> : (
+            <>
+              {select("silenceDays", "How long can you be quiet?", "Check in at least this often, or a claim can start.")}
+              {select("challengeDays", "How long should you have to stop a claim?", "Your heir waits this long after a claim starts.")}
+              {draft.wantsLawyer &&
+                select("fallbackDays", "What if the lawyer never answers?", "After this much longer, a claim can start without them.")}
+            </>
+          )}
           <label className="field">
             Lock until a date (optional)
             <input type="date" value={draft.unlockDate}

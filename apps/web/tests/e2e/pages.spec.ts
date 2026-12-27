@@ -22,6 +22,20 @@ test("a new owner opens an account and adds test money", async ({ browser }) => 
   await expect(owner.getByTestId("balance")).toHaveText(/^1\.00 /);
 });
 
+test("the owner chooses their own times, or the demo's", async ({ browser }) => {
+  const owner = await openOwner(browser);
+  await owner.getByLabel("A lawyer must confirm").check();
+  const times = [[/How long can you be quiet/, "365"], [/to stop a claim/, "7"], [/lawyer never answers/, "90"]] as const;
+  for (const [label, days] of times) await owner.getByLabel(label).selectOption(days);
+  await owner.reload();
+  for (const [label, days] of times) await expect(owner.getByLabel(label)).toHaveValue(days);
+  await owner.getByLabel(/Demo timing/).check();
+  await expect(owner.getByText("untick demo timing")).toBeVisible();
+  await expect(owner.getByRole("combobox")).toHaveCount(0);
+  await owner.getByLabel(/Demo timing/).uncheck();
+  for (const [label, days] of times) await expect(owner.getByLabel(label)).toHaveValue(days);
+});
+
 test("a used invite gives a second person nothing", async ({ browser }) => {
   const owner = await openOwner(browser);
   await owner.getByLabel("Your heir’s name").fill("Ada");
