@@ -14,7 +14,7 @@ Testnet prototype. Nobody outside the project has reviewed or audited it.
 | Hostile activity monitor | The contract caps how long it can postpone a claim, and it can't act during a claim | The app doesn't use a monitor yet |
 | Relayer funds are drained | The relayer pays only for listed calls, rejects any that borrow its own authority, and caps the fee | Limits are held in memory per server. Test money can still be used up by many callers |
 | Relayer is down | The contracts don't depend on it. Any funded Stellar account can submit the same signed call | The app has no screen for that |
-| Site address changes | | Passkeys belong to one domain. After a change, existing passkeys stop working |
+| Site address changes | Passkeys are tied to `legacyx.lifestyle` | Passkeys made at the earlier address, `legacyx-app.vercel.app`, work only there. Losing the domain would lock people out of the app |
 
 ## Public information
 
