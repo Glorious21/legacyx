@@ -70,4 +70,7 @@ test("broken links explain themselves", async ({ page }) => {
   await expect(page.getByText("This invite link isn't valid.")).toBeVisible();
   await page.goto("/heir/nonsense/1");
   await expect(page.getByRole("heading", { name: "This address is incomplete" })).toBeVisible();
+  expect((await page.goto("/plan;"))?.status()).toBe(404);
+  await page.getByRole("link", { name: "Go to my plan" }).click();
+  await expect(page.getByRole("heading", { name: "Open your account" })).toBeVisible();
 });
