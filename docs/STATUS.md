@@ -26,17 +26,16 @@ transaction hash. Each one was matched to the policy's own error code.
 
 - The live site uses testnet USDC. Hashes of a full claim are in `docs/evidence/usdc-claim.json`
 - Email reminders: the owner proves the plan is theirs with their passkey, confirms by email, and is
-  reminded as the deadline nears, when it passes, and when a claim starts. Tested in a browser
-  against the real database and testnet, with a stand-in for the email provider
+  reminded as the deadline nears, when it passes, and when a claim starts. The project owner
+  received a real confirmation and a real reminder from the live site
 
 ## Not proven yet
 
-- A real reminder email. The live site hides reminders until Resend is connected
+- The daily check sending a reminder by itself. The reminder above came from "Run check now"
 
 
 ## Next
 
-- Connect Resend and send a real reminder
 - A second owner passkey, for a lost phone
 
 ## Behaviour the spec left open
@@ -51,5 +50,4 @@ transaction hash. Each one was matched to the policy's own error code.
 ## Waiting on the owner
 
 - Channels testnet key, in `.env` only
-- Testnet USDC
-- Resend key and a verified sending domain
+- More testnet USDC, as new users use it up
