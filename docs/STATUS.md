@@ -14,7 +14,8 @@ The six rejections in that file come from testnet simulation, so they have no
 transaction hash. Each one was matched to the policy's own error code.
 
 - Web app: owner, invite, heir and lawyer screens. Browser tests on testnet cover a claim with
-  a lawyer, a veto, spending, signing in again, stopping a plan and a reused invite link
+  a lawyer, a veto, spending, signing in again, stopping a plan, a reused invite link, adding,
+  replacing and removing a lawyer, and a lock date that outlasts the waiting period
 - Fees paid by the app's relayer. The heir's account held no XLM before the claim
 - Deployed to https://legacyx-app.vercel.app. Opening an account, adding test money and the relayer's
   refusal to spend its own funds were tested there
@@ -23,8 +24,8 @@ transaction hash. Each one was matched to the policy's own error code.
 
 - **Gate 2:** the full flow on a real phone, on a deployed site
 - The same claim with testnet USDC
-- The Supabase invite store. The live site can't make invites until it is connected
-- Changing or removing a lawyer in the app, and the lock date, have no browser test
+- The Supabase invite store. The project accepts the server key but still refuses the `invites`
+  table, so the live site can't make invites yet
 
 ## Next
 
@@ -45,5 +46,6 @@ transaction hash. Each one was matched to the policy's own error code.
 
 - Channels testnet key, in `.env` only
 - Testnet USDC
-- Supabase, Resend, a phone
+- The grants at the end of `services/supabase/invites.sql`, run in the right project
+- Resend, a phone
 - A licence for the public repository

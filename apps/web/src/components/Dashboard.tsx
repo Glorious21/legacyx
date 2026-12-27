@@ -49,6 +49,7 @@ export function Dashboard({ session, plan, draft, started, onDraft, onRemoved }:
   const { busy, error, run } = useAction();
   const [outcome, setOutcome] = useState<Outcome>(started);
   const [changingLawyer, setChangingLawyer] = useState(false);
+  const [previousLawyer, setPreviousLawyer] = useState<Draft["lawyer"]>();
   const [confirmRemove, setConfirmRemove] = useState(false);
 
   if (!data) return loadError ? <ErrorNote>{loadError}</ErrorNote> : <p role="status">Loading your plan…</p>;
@@ -119,12 +120,19 @@ export function Dashboard({ session, plan, draft, started, onDraft, onRemoved }:
                 {nextLawyer && (
                   <Button onClick={saveLawyer} disabled={busy !== null} working={busy === "lawyer" && "Adding…"}>Add this lawyer</Button>
                 )}
-                <Button kind="plain" onClick={() => setChangingLawyer(false)}>Never mind</Button>
+                <Button kind="plain" disabled={busy !== null}
+                  onClick={() => { onDraft({ lawyer: previousLawyer }); setChangingLawyer(false); }}>
+                  Never mind
+                </Button>
               </div>
             </>
           ) : (
             <div className="row">
-              <Button kind="plain" onClick={() => { onDraft({ lawyer: undefined }); setChangingLawyer(true); }}>
+              <Button kind="plain" onClick={() => {
+                setPreviousLawyer(draft.lawyer);
+                onDraft({ lawyer: undefined });
+                setChangingLawyer(true);
+              }}>
                 {status.attester ? "Change lawyer" : "Add a lawyer"}
               </Button>
               {status.attester && (
