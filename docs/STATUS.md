@@ -1,20 +1,23 @@
 # Status
 
-Updated 27 Dec 2026. Nothing is deployed. Nothing has been audited.
+Updated 27 Dec 2026. Testnet only. Nothing has been audited.
 
 ## Done
 
-- Inheritance policy contract: `contracts/inheritance-policy`
-- 35 local tests, run through OpenZeppelin's real account logic
+- Inheritance policy contract, with 35 local tests run through OpenZeppelin's account logic
 - 12 deliberate breakages of the security checks, each caught by at least one test
-- WASM build with Stellar CLI 30.0.1 (21,784 bytes). No admin or upgrade function
+- Policy deployed to testnet: `CDGAW4FCPHE5JIAWONDARBW6WZC643U6FN3WOZODS5FOJUMVJX4VMREM`
+- **Gate 1, with testnet XLM:** plan, attestation, veto and heir claim run by script on
+  testnet. Hashes are in `docs/evidence/testnet-claim.json`
+
+The seven rejections in that file come from testnet simulation, so they have no
+transaction hash. Each one was matched to the policy's own error code.
 
 ## Not proven yet
 
-- Gate 1 is **not passed**: it needs a real claim on testnet
-- Tests use a stand-in signature verifier, not real passkeys
-- Sponsored (no XLM) transactions are untested
-- The pinned smart account WASM hash has not been checked
+- The same claim with testnet USDC
+- Passkeys made by a real phone or browser
+- Sponsored transactions. A test account paid the fees
 
 ## Behaviour the spec left open
 
@@ -28,13 +31,5 @@ Updated 27 Dec 2026. Nothing is deployed. Nothing has been audited.
 ## Waiting on the owner
 
 - Channels testnet key, in `.env` only
-- Domain, Supabase, Vercel, Resend, testnet USDC, a phone
-
-## Commands
-
-```
-cargo test
-target/tools/cli30/stellar.exe contract build --package inheritance-policy
-```
-
-The CLI in `target/tools` is a local, checksum-verified download and is not in git.
+- Testnet USDC
+- Domain, Supabase, Vercel, Resend, a phone

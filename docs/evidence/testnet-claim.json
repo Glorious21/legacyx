@@ -1,0 +1,88 @@
+{
+  "network": "testnet",
+  "ranAt": "2026-12-27T13:26:10.627Z",
+  "policy": "CDGAW4FCPHE5JIAWONDARBW6WZC643U6FN3WOZODS5FOJUMVJX4VMREM",
+  "token": "CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC",
+  "tokenIsTestnetXlm": true,
+  "ownerAccount": "CAQVITU5PKD7S6JMYOWVESSU4XSUXNEEUMYQ5E7HWGTMUJVS32QOS6RU",
+  "heirAccount": "CCKPF3HWUQ72BNYSKINZNYNN2DBDQ4ZAPLYMPANOQWJKDCVGOIGBCF7U",
+  "silenceSeconds": 20,
+  "challengeSeconds": 15,
+  "note": "Passkey signatures come from in-memory P-256 keys. The relayer account paid all fees except the lawyer's.",
+  "steps": [
+    {
+      "step": "deploy owner account",
+      "result": "success",
+      "tx": "0e9a4ed00921714c1fa3002749840db8aee156edbc3017c2e6c74351ad2ffc7a"
+    },
+    {
+      "step": "deploy heir account",
+      "result": "success",
+      "tx": "156c0556a625379c8ac81f7b17754e94cc1621cc535375e990abee53d0cea238"
+    },
+    {
+      "step": "fund owner account",
+      "result": "success",
+      "tx": "b210530de4233082a05d22ce1d1faafc681cd860f485e64451e7fce75b5912c5"
+    },
+    {
+      "step": "owner creates plan",
+      "result": "success",
+      "tx": "930a0af070d818daf33fe59376463d78555925a74126fc4327d29ea0701de0ee"
+    },
+    {
+      "step": "claim started while owner is active",
+      "result": "rejected by simulation, contract error 24"
+    },
+    {
+      "step": "heir transfers before any claim",
+      "result": "rejected by simulation, contract error 20"
+    },
+    {
+      "step": "lawyer attests",
+      "result": "success",
+      "tx": "966c6fc39f4303ac4733ddf35ece6356c464a0561457f85dc22a34d834838ffd"
+    },
+    {
+      "step": "claim starts",
+      "result": "success",
+      "tx": "28827e7ee3de45b1be1ffd4c8d4a62b420c60f6139af19929ab52ec31d65c2cf"
+    },
+    {
+      "step": "heir transfers inside challenge window",
+      "result": "rejected by simulation, contract error 21"
+    },
+    {
+      "step": "owner vetoes by checking in",
+      "result": "success",
+      "tx": "4c2296a33ef4fe5204c773b7b3e6cc4cca073b63229d91383b78e337dae26dbc"
+    },
+    {
+      "step": "heir transfers after veto",
+      "result": "rejected by simulation, contract error 20"
+    },
+    {
+      "step": "claim started without a new attestation",
+      "result": "rejected by simulation, contract error 25"
+    },
+    {
+      "step": "lawyer attests again",
+      "result": "success",
+      "tx": "ffa0078a82311a7922efd3cbadfc9e73aff5ef8e7613e6f3a4012794630b068b"
+    },
+    {
+      "step": "second claim starts",
+      "result": "success",
+      "tx": "1900d33922e9f4503f154c3947690040d4f0c1c19bf455fb9468fdaec8374950"
+    },
+    {
+      "step": "transfer with no signature",
+      "result": "rejected by simulation, contract error 10"
+    },
+    {
+      "step": "heir claims",
+      "result": "success",
+      "tx": "4ca63d3ffbaea65346104303335f153c4001376d53c972579814a4cb72f06d70"
+    }
+  ]
+}
