@@ -48,4 +48,3 @@ transaction hash. Each one was matched to the policy's own error code.
 - Testnet USDC
 - The grants at the end of `services/supabase/invites.sql`, run in the right project
 - Resend, a phone
-- A licence for the public repository

@@ -73,3 +73,7 @@ We also use `soroban-sdk` and `@stellar/stellar-sdk`. The web app
 uses Next.js and React, and the typeface is Atkinson Hyperlegible Next.
 
 More: [threat model](docs/THREAT_MODEL.md), [decisions](docs/DECISIONS.md), [status](docs/STATUS.md).
+
+## Licence
+
+[MIT](LICENSE).
