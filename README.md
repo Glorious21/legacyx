@@ -25,8 +25,8 @@ monitor can never move funds. The policy has no admin key and no upgrade functio
 | Part | State |
 |---|---|
 | Policy contract | Built, 35 local tests |
-| Web app | Live at [legacyx-app.vercel.app](https://legacyx-app.vercel.app). Accounts, test money and invites work there. A full claim has only been run on a local build |
-| Full claim in the browser | Working on testnet, with [transaction hashes](docs/evidence/browser-claim.json) |
+| Web app | Live at [legacyx-app.vercel.app](https://legacyx-app.vercel.app). A full claim works there |
+| Full claim in the browser | Working on testnet, with [transaction hashes](docs/evidence/live-claim.json) |
 | Passkeys | Tested with Chromium's virtual passkey device. Not tested on a phone yet |
 | Fees | Paid by testnet accounts our relayer controls. The heir needs no XLM |
 | USDC | Not tested yet. Runs so far used testnet XLM |

@@ -1,0 +1,15 @@
+{
+  "network": "testnet",
+  "ranOn": "2026-12-27",
+  "how": "apps/web/tests/e2e against https://legacyx-app.vercel.app, Chromium with a virtual passkey device",
+  "commit": "6fce72a",
+  "token": "testnet XLM",
+  "claimWithLawyer": {
+    "lawyerConfirms": "b66607b7438a356b21499b2fbca8fd096a33e98d95e3333f10630fb719949b5f",
+    "heirReceives": "df222d96803c8dbc96fdf4e1250f8ebf92667184ccc0065dd5ec5633c1767c15"
+  },
+  "ownerCancels": {
+    "ownerChecksIn": "5100d549aa2aa11fc7773eefb803497a940cc11ea387afb91bcf7c3166cb9c0f"
+  },
+  "ownerSpends": "6ec6c64f2482560b67954fa0bca6b13066c0af232712544a28078872742aca8f"
+}

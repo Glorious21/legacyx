@@ -17,23 +17,18 @@ transaction hash. Each one was matched to the policy's own error code.
   a lawyer, a veto, spending, signing in again, stopping a plan, a reused invite link, adding,
   replacing and removing a lawyer, and a lock date that outlasts the waiting period
 - Fees paid by accounts the app's relayer controls. The heir's account held no XLM before the claim
-- Deployed to https://legacyx-app.vercel.app. Opening an account, adding test money and the relayer's
-  refusal to spend its own funds were tested there
-- Invites on the live site use Supabase. Browser tests there covered a reused link, adding, replacing
-  and removing a lawyer, and starting a claim. Two of the 12 tests failed when several accounts
-  opened at once
-- The cause of those failures is fixed but not deployed yet. With three local servers sharing one
-  relayer, all 12 browser tests pass and 12 accounts opened at once all succeed
+- Deployed to https://legacyx-app.vercel.app, with invites on Supabase. All 12 browser tests pass there,
+  including a claim that pays the heir. Hashes are in `docs/evidence/live-claim.json`
+- 12 accounts opened at once through three local servers sharing one relayer all succeed
 
 ## Not proven yet
 
 - **Gate 2:** the full flow on a real phone, on a deployed site
 - The same claim with testnet USDC
-- A full claim on the live site, up to the heir receiving the money
 
 ## Next
 
-- Deploy the relayer fix, rerun the browser tests on the live site, then test on a phone
+- Test on a phone
 - Reminders, so an owner who forgets to check in hears about it
 - A second owner passkey, for a lost phone
 
