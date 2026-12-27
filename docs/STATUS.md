@@ -1,6 +1,6 @@
 # Status
 
-Updated 27 Dec 2026. Testnet only. Nothing has been audited.
+Updated 28 Dec 2026. Testnet only. Nothing has been audited.
 
 ## Done
 
@@ -21,7 +21,7 @@ transaction hash. Each one was matched to the policy's own error code.
   including a claim that pays the heir. `docs/evidence/live-claim.json` has hashes from the same
   tests at the earlier address
 - The earlier address, https://legacyx-app.vercel.app, stays up as a backup with its own passkeys
-- **Gate 2:** the owner reports that the phone test passed at the earlier address
+- **Gate 2:** the project owner reports that the phone test passed at both addresses
 - 12 accounts opened at once through three local servers sharing one relayer all succeed
 
 - The live site uses testnet USDC. Hashes of a full claim are in `docs/evidence/usdc-claim.json`
@@ -33,11 +33,9 @@ transaction hash. Each one was matched to the policy's own error code.
 
 - A real reminder email. The live site hides reminders until Resend is connected
 
-- The phone test at https://legacyx.lifestyle
 
 ## Next
 
-- Repeat the phone test at the new address
 - Connect Resend and send a real reminder
 - A second owner passkey, for a lost phone
 
