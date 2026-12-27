@@ -27,9 +27,7 @@ Updated 27 Dec 2026. Nothing is deployed. Nothing has been audited.
 
 ## Waiting on the owner
 
-- Go-ahead to create the public repository `Glorious21/legacyx`
 - Channels testnet key, in `.env` only
-- A VM or separate Windows user before any testnet key is created
 - Domain, Supabase, Vercel, Resend, testnet USDC, a phone
 
 ## Commands
