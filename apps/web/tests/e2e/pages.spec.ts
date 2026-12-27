@@ -19,7 +19,7 @@ test("a new owner opens an account and adds test money", async ({ browser }) => 
   const owner = await openOwner(browser);
   expect(new Set(savedPasskeySites(owner))).toEqual(new Set([new URL(owner.url()).hostname]));
   await addTestMoney(owner);
-  await expect(owner.getByTestId("balance")).toHaveText(/^10\.00 /);
+  await expect(owner.getByTestId("balance")).toHaveText(/^1\.00 /);
 });
 
 test("a used invite gives a second person nothing", async ({ browser }) => {
@@ -44,18 +44,25 @@ test("a used invite gives a second person nothing", async ({ browser }) => {
 test("the relay won't spend its own money", async ({ request }) => {
   const { Address, Operation, nativeToScVal, Asset, Networks } = await import("@stellar/stellar-sdk");
   const relayer = "GDORROGTWSVH66NGDMJHNXS5IXKWATD4PWOK6X6SBPM4REW6NHUM2FNL";
-  const op = Operation.invokeContractFunction({
-    contract: Asset.native().contractId(Networks.TESTNET), function: "transfer",
-    args: [new Address(relayer).toScVal(),
-      new Address("CDGAW4FCPHE5JIAWONDARBW6WZC643U6FN3WOZODS5FOJUMVJX4VMREM").toScVal(),
-      nativeToScVal(1n, { type: "i128" })],
-  });
-  if (op.body.type !== "invokeHostFunction") throw new Error("unexpected");
-  const response = await request.post("/api/relay", {
-    data: { func: op.body.invokeHostFunctionOp.hostFunction.toXdr("base64"), auth: [] },
-  });
-  expect(response.status()).toBe(400);
-  expect(await response.json()).toEqual({ error: "This call is missing a signature." });
+  const usdc = new Asset("USDC", "GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5");
+  const answers: unknown[] = [];
+  for (const asset of [Asset.native(), usdc]) {
+    const op = Operation.invokeContractFunction({
+      contract: asset.contractId(Networks.TESTNET), function: "transfer",
+      args: [new Address(relayer).toScVal(),
+        new Address("CDGAW4FCPHE5JIAWONDARBW6WZC643U6FN3WOZODS5FOJUMVJX4VMREM").toScVal(),
+        nativeToScVal(1n, { type: "i128" })],
+    });
+    if (op.body.type !== "invokeHostFunction") throw new Error("unexpected");
+    const response = await request.post("/api/relay", {
+      data: { func: op.body.invokeHostFunctionOp.hostFunction.toXdr("base64"), auth: [] },
+    });
+    expect(response.status()).toBe(400);
+    answers.push(await response.json());
+  }
+  // The site's own token gets as far as the signature check. The other one isn't paid for at all.
+  expect(answers).toContainEqual({ error: "This call is missing a signature." });
+  expect(answers).toContainEqual({ error: "This call can't be sponsored." });
 });
 
 test("broken links explain themselves", async ({ page }) => {

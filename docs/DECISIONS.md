@@ -18,6 +18,7 @@
   secret to store. Changing that secret would break links in emails already sent.
 - **The backup address keeps its own passkeys.** Browsers don't let a site use another domain's
   passkeys, and accounts already made there would otherwise be lost.
-- **The token is configuration.** It is testnet XLM until test USDC is available.
+- **The token is configuration.** The live site uses testnet USDC. Local builds use testnet XLM
+  unless told otherwise, because it is free. New users get one test token, as USDC is scarce.
 - **Changing the heir means stopping the plan and making a new one.** The policy reads the heir
   from the account rule, so the two can never disagree.

@@ -29,7 +29,7 @@ monitor can never move funds. The policy has no admin key and no upgrade functio
 | Full claim in the browser | Working on testnet, with [transaction hashes](docs/evidence/live-claim.json) |
 | Passkeys | Tested with Chromium's virtual passkey device, and by hand on a phone at the site's earlier address |
 | Fees | Paid by testnet accounts our relayer controls. The heir needs no XLM |
-| USDC | Not tested yet. Runs so far used testnet XLM |
+| USDC | The live site uses testnet USDC, with [transaction hashes](docs/evidence/usdc-claim.json) from a full claim |
 | Invites on Supabase | Working on the live site. Local runs use a file |
 | Email reminders | Built and tested with a stand-in for the email provider. Off on the live site until an email account is connected |
 | Activity monitor service, USDC from other chains | Not built |

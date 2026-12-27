@@ -24,6 +24,7 @@ transaction hash. Each one was matched to the policy's own error code.
 - **Gate 2:** the owner reports that the phone test passed at the earlier address
 - 12 accounts opened at once through three local servers sharing one relayer all succeed
 
+- The live site uses testnet USDC. Hashes of a full claim are in `docs/evidence/usdc-claim.json`
 - Email reminders: the owner proves the plan is theirs with their passkey, confirms by email, and is
   reminded as the deadline nears, when it passes, and when a claim starts. Tested in a browser
   against the real database and testnet, with a stand-in for the email provider
@@ -33,7 +34,6 @@ transaction hash. Each one was matched to the policy's own error code.
 - A real reminder email. The live site hides reminders until Resend is connected
 
 - The phone test at https://legacyx.lifestyle
-- The same claim with testnet USDC
 
 ## Next
 

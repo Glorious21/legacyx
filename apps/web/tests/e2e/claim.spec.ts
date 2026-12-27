@@ -6,7 +6,7 @@ import {
 test("with a lawyer: the heir receives the money without paying a fee", async ({ browser }) => {
   const owner = await openOwner(browser);
   await addTestMoney(owner);
-  await expect(owner.getByTestId("balance")).toHaveText(/^10\.00 /);
+  await expect(owner.getByTestId("balance")).toHaveText(/^1\.00 /);
 
   const heir = await invite(browser, owner, "heir", "Ada");
   await owner.getByLabel("A lawyer must confirm").check();
@@ -32,8 +32,8 @@ test("with a lawyer: the heir receives the money without paying a fee", async ({
   await expect(button(heir, /Receive/)).toHaveCount(0);
   await picture(heir, "heir-waiting");
 
-  await button(heir, /^Receive 10\.00/).click();
-  await expect(heir.getByRole("heading", { name: /You received 10\.00/ })).toBeVisible();
+  await button(heir, /^Receive 1\.00/).click();
+  await expect(heir.getByRole("heading", { name: /You received 1\.00/ })).toBeVisible();
   await done(heir, "The money is in your account.");
   await picture(heir, "heir-received");
 });
@@ -64,10 +64,10 @@ test("the owner spends, signs in again, and stops the plan", async ({ browser })
     (JSON.parse(localStorage.getItem("legacyx.heir")!) as { account: string }).account);
   await owner.getByText("Send money", { exact: true }).click();
   await owner.getByLabel("Send to").fill(heirAccount);
-  await owner.getByLabel("Amount").fill("2.5");
+  await owner.getByLabel("Amount").fill("0.25");
   await button(owner, "Send").click();
-  await done(owner, "Sent 2.50");
-  await expect(owner.getByTestId("balance")).toHaveText(/^7\.50 /);
+  await done(owner, "Sent 0.25");
+  await expect(owner.getByTestId("balance")).toHaveText(/^0\.75 /);
   await picture(owner, "dashboard");
   await owner.setViewportSize({ width: 1280, height: 900 });
   await picture(owner, "dashboard-wide");

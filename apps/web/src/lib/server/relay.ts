@@ -3,6 +3,7 @@ import {
   type Account, Address, BASE_FEE, Keypair, Operation, TransactionBuilder, rpc, xdr,
 } from "@stellar/stellar-sdk";
 import { fromHex } from "../bytes";
+import { getBalance } from "../chain";
 import { NETWORK, RELAYER, RPC_URL, TOKEN } from "../config";
 import {
   accountAddress, accountSalt, accountWasmHash, addr, credentialIdOf, i128, map, passkeySigner, vec,
@@ -144,10 +145,14 @@ export async function deployAccount(keyDataHex: string): Promise<{ account: stri
   return { account };
 }
 
-const TEST_FUNDS = 100_000_000n;
+/** One token. Testnet USDC comes from a faucet in small amounts, so it has to go round. */
+const TEST_FUNDS = 10_000_000n;
 
 export async function sendTestFunds(account: string): Promise<Sent> {
   if (!(await accountExists(account))) throw new RelayRefused("That account doesn't exist yet.");
+  if ((await getBalance(RELAYER)) < TEST_FUNDS) {
+    throw new RelayRefused("We've run out of test money for now. Try again later.");
+  }
   return send(Operation.invokeContractFunction({
     contract: TOKEN,
     function: "transfer",
