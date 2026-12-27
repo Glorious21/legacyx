@@ -1,0 +1,81 @@
+import { fromHex, toHex, type Bytes } from "./bytes";
+import { accountAddress, bytes, credentialIdOf, keyDataFrom, rawSignature, struct } from "./encoding";
+import { RELAYER } from "./config";
+
+export type Session = { account: string; keyData: string };
+
+export class PasskeyError extends Error {}
+
+const cancelled = (err: unknown) =>
+  err instanceof DOMException && (err.name === "NotAllowedError" || err.name === "AbortError");
+
+function requireSupport() {
+  if (typeof window === "undefined" || !window.PublicKeyCredential) {
+    throw new PasskeyError(
+      "This browser can't use passkeys. Open this page in an up-to-date Safari, Chrome or Edge.",
+    );
+  }
+}
+
+export async function createPasskey(name: string): Promise<{ keyData: string }> {
+  requireSupport();
+  let credential: Credential | null;
+  try {
+    credential = await navigator.credentials.create({
+      publicKey: {
+        rp: { name: "LegacyX" },
+        user: { id: crypto.getRandomValues(new Uint8Array(32)), name, displayName: name },
+        challenge: crypto.getRandomValues(new Uint8Array(32)),
+        pubKeyCredParams: [{ type: "public-key", alg: -7 }],
+        authenticatorSelection: { residentKey: "required", userVerification: "required" },
+      },
+    });
+  } catch (err) {
+    if (cancelled(err)) throw new PasskeyError("No passkey was created. Try again when you're ready.");
+    throw err;
+  }
+  const publicKeyCredential = credential as PublicKeyCredential;
+  const response = publicKeyCredential.response as AuthenticatorAttestationResponse;
+  const spki = response.getPublicKey();
+  if (!spki || response.getPublicKeyAlgorithm() !== -7) {
+    throw new PasskeyError("This device made a kind of passkey LegacyX can't use. Try another device.");
+  }
+  // For P-256 the uncompressed point is always the last 65 bytes.
+  const point = new Uint8Array(spki).slice(-65);
+  return { keyData: toHex(keyDataFrom(point, new Uint8Array(publicKeyCredential.rawId))) };
+}
+
+async function assert(challenge: Bytes, credentialId?: Bytes): Promise<PublicKeyCredential> {
+  requireSupport();
+  try {
+    const credential = await navigator.credentials.get({
+      publicKey: {
+        challenge,
+        userVerification: "required",
+        allowCredentials: credentialId ? [{ type: "public-key", id: credentialId }] : [],
+      },
+    });
+    return credential as PublicKeyCredential;
+  } catch (err) {
+    if (cancelled(err)) throw new PasskeyError("Not signed, so nothing was changed.");
+    throw err;
+  }
+}
+
+/** Finds the account behind a passkey already saved on this device. */
+export async function findAccount(): Promise<string> {
+  const credential = await assert(crypto.getRandomValues(new Uint8Array(32)));
+  return accountAddress(new Uint8Array(credential.rawId), RELAYER);
+}
+
+/** Signs a digest and returns the proof in the form the on-chain verifier reads. */
+export async function signDigest(session: Session, digest: Bytes): Promise<Uint8Array> {
+  const credential = await assert(digest, credentialIdOf(fromHex(session.keyData)));
+  const response = credential.response as AuthenticatorAssertionResponse;
+  return struct({
+    authenticator_data: bytes(new Uint8Array(response.authenticatorData)),
+    client_data: bytes(new Uint8Array(response.clientDataJSON)),
+    signature: bytes(rawSignature(new Uint8Array(response.signature))),
+  }).toXdr();
+}
+

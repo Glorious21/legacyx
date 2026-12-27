@@ -1,0 +1,17 @@
+{
+  "network": "testnet",
+  "ranOn": "2026-12-27",
+  "how": "apps/web/tests/e2e against a local production build, Chromium with a virtual passkey device",
+  "token": "testnet XLM",
+  "feesPaidBy": "GDORROGTWSVH66NGDMJHNXS5IXKWATD4PWOK6X6SBPM4REW6NHUM2FNL",
+  "claimWithLawyer": {
+    "lawyerConfirms": "8605b7a3365e367e464c5339c3d1d9b70b9255c342b12ddc37056573d5c89b19",
+    "claimStarts": "f7e3a78fe24e80f3641c556b232432e0233d6d14069402472327cf4edb006ccf",
+    "heirReceives": "4f88f6684104e37be57c6d310fd0377360bce247802abfce69efe721ec838690"
+  },
+  "ownerCancels": {
+    "claimStarts": "f78b9321d46476550697bf55d648193fc404490d28401be94d58faad0cd61321",
+    "ownerChecksIn": "8478bb95c4889f0a062acadd072594a36bd6dda757f0fab6b5ac2e25a6722cc5",
+    "ownerSpends": "871a583b296adcc63994cbd301b4b091f6a021bd55073e251755d8cc4f270e7a"
+  }
+}

@@ -1,0 +1,36 @@
+import type { Metadata, Viewport } from "next";
+import { Atkinson_Hyperlegible_Next } from "next/font/google";
+import Link from "next/link";
+import type { ReactNode } from "react";
+import "./globals.css";
+
+const font = Atkinson_Hyperlegible_Next({ subsets: ["latin"], variable: "--font" });
+
+export const metadata: Metadata = {
+  title: "LegacyX: leave your crypto to someone you trust",
+  description:
+    "If you go silent, the person you chose can claim your money with a fingerprint. Until then only you can move it. Testnet only.",
+};
+export const viewport: Viewport = { themeColor: "#1d2a63" };
+
+export default function RootLayout({ children }: { children: ReactNode }) {
+  return (
+    <html lang="en" className={font.variable}>
+      <body>
+        <a className="skip" href="#main">Skip to content</a>
+        <header className="top">
+          <Link href="/" className="brand">LegacyX</Link>
+          <nav aria-label="Main"><Link href="/plan">My plan</Link></nav>
+        </header>
+        <main id="main">{children}</main>
+        <footer className="foot">
+          <p>
+            LegacyX runs on Stellar’s test network with test money. It has not been audited. It is
+            not a will, and a lawyer’s confirmation here is not legal proof of death.
+          </p>
+          <p><a href="https://github.com/Glorious21/legacyx">Read the code</a></p>
+        </footer>
+      </body>
+    </html>
+  );
+}

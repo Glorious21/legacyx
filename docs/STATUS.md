@@ -13,11 +13,22 @@ Updated 27 Dec 2026. Testnet only. Nothing has been audited.
 The six rejections in that file come from testnet simulation, so they have no
 transaction hash. Each one was matched to the policy's own error code.
 
+- Web app: owner, invite, heir and lawyer screens. Browser tests on testnet cover a claim with
+  a lawyer, a veto, spending, signing in again, stopping a plan and a reused invite link
+- Fees paid by the app's relayer. The heir's account held no XLM before the claim
+
 ## Not proven yet
 
+- **Gate 2:** the full flow on a real phone, on a deployed site
 - The same claim with testnet USDC
-- Passkeys made by a real phone or browser
-- Sponsored transactions. A test account paid the fees
+- The Supabase invite store
+- Changing or removing a lawyer in the app, and the lock date, have no browser test
+
+## Next
+
+- Deploy, then test on a phone
+- Reminders, so an owner who forgets to check in hears about it
+- A second owner passkey, for a lost phone
 
 ## Behaviour the spec left open
 
@@ -32,4 +43,6 @@ transaction hash. Each one was matched to the policy's own error code.
 
 - Channels testnet key, in `.env` only
 - Testnet USDC
-- Domain, Supabase, Vercel, Resend, a phone
+- Web address (passkeys are tied to it) and permission to deploy
+- Supabase, Vercel, Resend, a phone
+- A licence for the public repository

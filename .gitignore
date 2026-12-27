@@ -7,3 +7,8 @@ node_modules/
 .claude/worktrees/
 test_snapshots/
 .stellar-keys/
+.data/
+next-env.d.ts
+*.tsbuildinfo
+test-results/
+playwright-report/

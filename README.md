@@ -25,11 +25,13 @@ monitor can never move funds. The policy has no admin key and no upgrade functio
 | Part | State |
 |---|---|
 | Policy contract | Built, 35 local tests |
-| Claim on testnet | Working by script, [with transaction hashes](docs/evidence/testnet-claim.json) |
-| USDC | Not tested yet. The testnet run used testnet XLM |
-| Passkeys on a phone | Not tested yet. The run used P-256 keys made in memory |
-| Sponsored fees | Not built. A test account paid the fees |
-| Web app, reminders, activity monitor service | Not built |
+| Web app | Works against testnet on a local machine. Not deployed yet |
+| Full claim in the browser | Working on testnet, with [transaction hashes](docs/evidence/browser-claim.json) |
+| Passkeys | Tested with Chromium's virtual passkey device. Not tested on a phone yet |
+| Fees | Paid by our own testnet relayer. The heir needs no XLM |
+| USDC | Not tested yet. Runs so far used testnet XLM |
+| Invites on Supabase | Written, not run against a real project. Local runs use a file |
+| Reminders, activity monitor service, USDC from other chains | Not built |
 
 Policy on testnet: `CDGAW4FCPHE5JIAWONDARBW6WZC643U6FN3WOZODS5FOJUMVJX4VMREM`
 
@@ -42,6 +44,22 @@ cargo test
 stellar contract build --package inheritance-policy
 ```
 
+### Web app
+
+Needs Node 22.12 or newer and a funded testnet account.
+
+```
+cd apps/web
+npm install
+cp .env.example .env.local   # then fill in the two relayer values
+npm run dev
+```
+
+Checks: `npm run typecheck`, `npm test`, and `npm run build && npm run test:e2e`. The last one
+makes real testnet transactions and needs `npx playwright install chromium` once.
+
+### Testnet script
+
 The testnet script, `e2e/claim.mjs`, currently expects the Stellar CLI in
 `target/tools/cli30` and funded keys named `relayer`, `lawyer` and `monitor` in
 `.stellar-keys`. It has only been run on Windows.
@@ -50,4 +68,7 @@ The testnet script, `e2e/claim.mjs`, currently expects the Stellar CLI in
 
 The smart account and WebAuthn verifier come from
 [OpenZeppelin Stellar Contracts](https://github.com/OpenZeppelin/stellar-contracts).
-We also use `soroban-sdk` and `@stellar/stellar-sdk`.
+We also use `soroban-sdk` and `@stellar/stellar-sdk`. The web app
+uses Next.js and React, and the typeface is Atkinson Hyperlegible Next.
+
+More: [threat model](docs/THREAT_MODEL.md), [decisions](docs/DECISIONS.md), [status](docs/STATUS.md).

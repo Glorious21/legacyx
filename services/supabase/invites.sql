@@ -1,0 +1,17 @@
+-- One-time invite links. Only hashes of the secrets are stored, and no names,
+-- emails or birth dates. The plan itself lives on Stellar.
+create table if not exists public.invites (
+  token_hash   text primary key,
+  owner_hash   text not null,
+  role         text not null check (role in ('heir', 'lawyer')),
+  expires_at   timestamptz not null,
+  account      text,
+  key_data     text,
+  plan_account text,
+  plan_rule    integer,
+  created_at   timestamptz not null default now(),
+  check ((account is null) = (key_data is null))
+);
+
+-- No policies on purpose: only the server's service role key can read or write.
+alter table public.invites enable row level security;
