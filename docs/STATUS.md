@@ -16,17 +16,19 @@ transaction hash. Each one was matched to the policy's own error code.
 - Web app: owner, invite, heir and lawyer screens. Browser tests on testnet cover a claim with
   a lawyer, a veto, spending, signing in again, stopping a plan and a reused invite link
 - Fees paid by the app's relayer. The heir's account held no XLM before the claim
+- Deployed to https://legacyx-app.vercel.app. Opening an account, adding test money and the relayer's
+  refusal to spend its own funds were tested there
 
 ## Not proven yet
 
 - **Gate 2:** the full flow on a real phone, on a deployed site
 - The same claim with testnet USDC
-- The Supabase invite store
+- The Supabase invite store. The live site can't make invites until it is connected
 - Changing or removing a lawyer in the app, and the lock date, have no browser test
 
 ## Next
 
-- Deploy, then test on a phone
+- Connect Supabase, then test on a phone
 - Reminders, so an owner who forgets to check in hears about it
 - A second owner passkey, for a lost phone
 
@@ -43,6 +45,5 @@ transaction hash. Each one was matched to the policy's own error code.
 
 - Channels testnet key, in `.env` only
 - Testnet USDC
-- Web address (passkeys are tied to it) and permission to deploy
-- Supabase, Vercel, Resend, a phone
+- Supabase, Resend, a phone
 - A licence for the public repository

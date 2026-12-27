@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { button, openOwner, person } from "./people";
+import { button, done, openOwner, person } from "./people";
 
 for (const width of [360, 768, 1280]) {
   test(`home fits a ${width}px screen and the example works`, async ({ page }) => {
@@ -14,6 +14,13 @@ for (const width of [360, 768, 1280]) {
     await page.screenshot({ path: `test-results/home-${width}.png`, fullPage: true });
   });
 }
+
+test("a new owner opens an account and adds test money", async ({ browser }) => {
+  const owner = await openOwner(browser);
+  await button(owner, /to try this out/).click();
+  await done(owner, "Test money added.");
+  await expect(owner.getByTestId("balance")).toHaveText(/^10\.00 /);
+});
 
 test("a used invite gives a second person nothing", async ({ browser }) => {
   const owner = await openOwner(browser);

@@ -25,7 +25,7 @@ monitor can never move funds. The policy has no admin key and no upgrade functio
 | Part | State |
 |---|---|
 | Policy contract | Built, 35 local tests |
-| Web app | Works against testnet on a local machine. Not deployed yet |
+| Web app | Live at [legacyx-app.vercel.app](https://legacyx-app.vercel.app). Accounts and test money work there. Invites don't yet, so a full claim runs only on a local build |
 | Full claim in the browser | Working on testnet, with [transaction hashes](docs/evidence/browser-claim.json) |
 | Passkeys | Tested with Chromium's virtual passkey device. Not tested on a phone yet |
 | Fees | Paid by our own testnet relayer. The heir needs no XLM |
@@ -56,7 +56,8 @@ npm run dev
 ```
 
 Checks: `npm run typecheck`, `npm test`, and `npm run build && npm run test:e2e`. The last one
-makes real testnet transactions and needs `npx playwright install chromium` once.
+makes real testnet transactions and needs `npx playwright install chromium` once. Set `BASE_URL` to
+test a deployed site instead of the local build.
 
 ### Testnet script
 
