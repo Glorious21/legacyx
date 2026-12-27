@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { button, done, openOwner, person, savedPasskeySites } from "./people";
+import { addTestMoney, button, openOwner, person, press, savedPasskeySites } from "./people";
 
 for (const width of [360, 768, 1280]) {
   test(`home fits a ${width}px screen and the example works`, async ({ page }) => {
@@ -17,9 +17,8 @@ for (const width of [360, 768, 1280]) {
 
 test("a new owner opens an account and adds test money", async ({ browser }) => {
   const owner = await openOwner(browser);
-  expect(savedPasskeySites(owner)).toEqual([new URL(owner.url()).hostname]);
-  await button(owner, /to try this out/).click();
-  await done(owner, "Test money added.");
+  expect(new Set(savedPasskeySites(owner))).toEqual(new Set([new URL(owner.url()).hostname]));
+  await addTestMoney(owner);
   await expect(owner.getByTestId("balance")).toHaveText(/^10\.00 /);
 });
 
@@ -31,8 +30,7 @@ test("a used invite gives a second person nothing", async ({ browser }) => {
 
   const thief = await person(browser);
   await thief.goto(link);
-  await button(thief, "Accept with a passkey").click();
-  await expect(thief.getByTestId("code")).toBeVisible();
+  await press(thief, "Accept with a passkey", thief.getByTestId("code"));
 
   const ada = await person(browser);
   await ada.goto(link);

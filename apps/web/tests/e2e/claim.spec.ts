@@ -1,12 +1,11 @@
 import { expect, test } from "@playwright/test";
 import {
-  button, done, invite, openMyPage, openOwner, picture, stage, startDemoPlan, startQuickPlan,
+  addTestMoney, button, done, invite, openMyPage, openOwner, picture, stage, startDemoPlan, startQuickPlan,
 } from "./people";
 
 test("with a lawyer: the heir receives the money without paying a fee", async ({ browser }) => {
   const owner = await openOwner(browser);
-  await button(owner, /to try this out/).click();
-  await done(owner, "Test money added.");
+  await addTestMoney(owner);
   await expect(owner.getByTestId("balance")).toHaveText(/^10\.00 /);
 
   const heir = await invite(browser, owner, "heir", "Ada");
@@ -56,8 +55,7 @@ test("the owner cancels a claim by checking in", async ({ browser }) => {
 
 test("the owner spends, signs in again, and stops the plan", async ({ browser }) => {
   const owner = await openOwner(browser);
-  await button(owner, /to try this out/).click();
-  await done(owner, "Test money added.");
+  await addTestMoney(owner);
   const heir = await invite(browser, owner, "heir", "Ngozi");
   await startDemoPlan(owner);
   await openMyPage(heir);

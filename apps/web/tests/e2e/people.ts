@@ -1,4 +1,4 @@
-import { expect, type Browser, type Page } from "@playwright/test";
+import { expect, type Browser, type Locator, type Page } from "@playwright/test";
 
 const passkeySites = new WeakMap<Page, string[]>();
 /** The domains of the passkeys saved on this person's device. */
@@ -26,11 +26,30 @@ export const button = (page: Page, name: string | RegExp) => page.getByRole("but
 export const stage = (page: Page, name: string) =>
   expect(page.getByTestId("stage")).toHaveAttribute("data-stage", name, { timeout: 100_000 });
 
+/**
+ * Clicks, and if the site says there were too many requests, waits and tries again as it asks.
+ * The whole suite comes from one address, so it can reach the site's per-minute limits.
+ */
+export async function press(page: Page, name: string | RegExp, result: Locator): Promise<void> {
+  const limited = page.getByText("Too many requests.");
+  for (let tries = 0; tries < 5; tries++) {
+    await button(page, name).click();
+    await expect(result.or(limited).first()).toBeVisible();
+    if (await result.isVisible()) return;
+    await page.waitForTimeout(20_000);
+  }
+  throw new Error("The site kept refusing with too many requests.");
+}
+
+export async function addTestMoney(owner: Page): Promise<void> {
+  await press(owner, /to try this out/, owner.getByRole("status").filter({ hasText: "Test money added." }));
+  await done(owner, "Test money added.");
+}
+
 export async function openOwner(browser: Browser): Promise<Page> {
   const owner = await person(browser);
   await owner.goto("/plan");
-  await button(owner, "Create my account").click();
-  await expect(owner.getByRole("heading", { name: "Make your plan" })).toBeVisible();
+  await press(owner, "Create my account", owner.getByRole("heading", { name: "Make your plan" }));
   return owner;
 }
 
@@ -42,7 +61,7 @@ export async function invite(browser: Browser, owner: Page, role: "heir" | "lawy
   expect(new URL(link).origin).toBe(new URL(owner.url()).origin);
   const guest = await person(browser);
   await guest.goto(link);
-  await button(guest, "Accept with a passkey").click();
+  await press(guest, "Accept with a passkey", guest.getByTestId("code"));
   const code = await guest.getByTestId("code").innerText();
   await expect(owner.getByTestId("code")).toHaveText(code);
   await button(owner, "The codes match").click();
