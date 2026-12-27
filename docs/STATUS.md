@@ -10,7 +10,7 @@ Updated 27 Dec 2026. Testnet only. Nothing has been audited.
 - **Gate 1, with testnet XLM:** plan, attestation, veto and heir claim run by script on
   testnet. Hashes are in `docs/evidence/testnet-claim.json`
 
-The seven rejections in that file come from testnet simulation, so they have no
+The six rejections in that file come from testnet simulation, so they have no
 transaction hash. Each one was matched to the policy's own error code.
 
 ## Not proven yet
