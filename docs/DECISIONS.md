@@ -12,6 +12,10 @@
   Mainnet has no faucet, so this would need funded accounts or OpenZeppelin Channels.
 - **Invites sit behind a small interface.** A local file is used in development and Supabase
   elsewhere.
+- **Reminders run once a day**, the most Vercel's free plan allows. Demo plans last minutes, so the
+  plan page has a "Run check now" button.
+- **Reminder links are signed with a key made from the relayer's secret**, so there is no extra
+  secret to store. Changing that secret would break links in emails already sent.
 - **The backup address keeps its own passkeys.** Browsers don't let a site use another domain's
   passkeys, and accounts already made there would otherwise be lost.
 - **The token is configuration.** It is testnet XLM until test USDC is available.

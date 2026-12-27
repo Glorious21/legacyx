@@ -1,6 +1,7 @@
 import { fromHex, toHex, type Bytes } from "./bytes";
 import { accountAddress, bytes, credentialIdOf, keyDataFrom, rawSignature, struct } from "./encoding";
 import { APP_URL, RELAYER } from "./config";
+import type { PasskeyProof } from "./reminder-types";
 
 export type Session = { account: string; keyData: string };
 
@@ -78,10 +79,24 @@ export async function findAccount(): Promise<string> {
   return accountAddress(new Uint8Array(credential.rawId), RELAYER);
 }
 
+async function answer(session: Session, digest: Bytes): Promise<AuthenticatorAssertionResponse> {
+  const credential = await assert(digest, credentialIdOf(fromHex(session.keyData)));
+  return credential.response as AuthenticatorAssertionResponse;
+}
+
+/** Signs a digest and returns the proof in the form our server reads. */
+export async function proveToServer(session: Session, digest: Bytes): Promise<PasskeyProof> {
+  const response = await answer(session, digest);
+  return {
+    authenticatorData: toHex(new Uint8Array(response.authenticatorData)),
+    clientDataJSON: toHex(new Uint8Array(response.clientDataJSON)),
+    signature: toHex(new Uint8Array(response.signature)),
+  };
+}
+
 /** Signs a digest and returns the proof in the form the on-chain verifier reads. */
 export async function signDigest(session: Session, digest: Bytes): Promise<Uint8Array> {
-  const credential = await assert(digest, credentialIdOf(fromHex(session.keyData)));
-  const response = credential.response as AuthenticatorAssertionResponse;
+  const response = await answer(session, digest);
   return struct({
     authenticator_data: bytes(new Uint8Array(response.authenticatorData)),
     client_data: bytes(new Uint8Array(response.clientDataJSON)),

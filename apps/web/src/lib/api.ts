@@ -1,5 +1,6 @@
 import { ChainError } from "./errors";
-import type { InviteRole, InviteView } from "./invite-types";
+import type { InviteRole, InviteView, PlanRef } from "./invite-types";
+import type { PasskeyProof, ReminderState } from "./reminder-types";
 
 export async function post<T>(path: string, body: object): Promise<T> {
   let response: Response;
@@ -26,4 +27,13 @@ export const invites = {
     post<InviteView>("/api/invites/accept", { token, keyData }),
   complete: (token: string, ownerKey: string, account: string, ruleId: number) =>
     post<InviteView>("/api/invites/complete", { token, ownerKey, account, ruleId }),
+};
+
+export const reminders = {
+  state: (plan: PlanRef) => post<{ state: ReminderState }>("/api/reminders/status", plan),
+  register: (plan: PlanRef, email: string, at: number, proof: PasskeyProof) =>
+    post<object>("/api/reminders/register", { ...plan, email, at, proof }),
+  check: (plan: PlanRef) => post<{ sent: boolean }>("/api/reminders/check", plan),
+  manage: (token: string, action: "confirm" | "stop") =>
+    post<object>("/api/reminders/manage", { token, action }),
 };

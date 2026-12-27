@@ -4,7 +4,7 @@ Testnet prototype. Nobody outside the project has reviewed or audited it.
 
 | Threat | What stops it | What is left |
 |---|---|---|
-| Heir claims early | The policy contract checks silence, the lawyer, the waiting period and the date on every transfer | If the owner forgets to check in, a claim can start. There are no reminders yet |
+| Heir claims early | The policy contract checks silence, the lawyer, the waiting period and the date on every transfer | If the owner forgets to check in, a claim can start. Email reminders are built but not connected yet |
 | Someone steals an invite link | The link works once. The owner adds a key only after both people compare a six-digit code | An owner who skips the comparison can add the wrong person |
 | The LegacyX server is hostile | It never holds a key to anyone's account, and passkeys sign on the person's device | It could swap an invited key for one made to give the same six digits, or serve altered pages. It can also refuse to relay |
 | Owner loses their passkey | Passkeys are usually backed up by the phone's own account | There is no way to add a second key in the app yet. Without the passkey the owner can't check in or move money, so the heir's claim is the only way out |
@@ -14,13 +14,17 @@ Testnet prototype. Nobody outside the project has reviewed or audited it.
 | Hostile activity monitor | The contract caps how long it can postpone a claim, and it can't act during a claim | The app doesn't use a monitor yet |
 | Relayer funds are drained | The relayer pays only for listed calls, rejects any that borrow its own authority, and caps the fee | Limits are held in memory per server. Test money can still be used up by many callers |
 | Relayer is down | The contracts don't depend on it. Any funded Stellar account can submit the same signed call | The app has no screen for that |
+| Reminder email fails | An email never changes a plan. A failed one is tried again the next day | The owner may hear late, or not at all, and must not rely on it |
+| Someone redirects the owner's reminders | Setting an address needs the owner's passkey, used on this site, and a click in the new inbox | Anyone who can read a reminder email can use its link to stop reminders |
 | Site address changes | Passkeys are tied to `legacyx.lifestyle` | Passkeys made at the earlier address, `legacyx-app.vercel.app`, work only there. Losing the domain would lock people out of the app |
 
 ## Public information
 
 Anyone can see on Stellar that a plan exists, along with its accounts, balances, timings and
 lock date. Names stay in the owner's browser. The invite store holds hashes of the link
-secrets, public keys and account addresses, and no names, emails or birth dates.
+secrets, public keys and account addresses, and no names, emails or birth dates. If the owner
+turns on reminders, the server keeps their email address next to their plan's account, and
+deletes it when they stop.
 
 ## Known dependency reports
 

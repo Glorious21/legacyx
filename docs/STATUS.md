@@ -24,7 +24,13 @@ transaction hash. Each one was matched to the policy's own error code.
 - **Gate 2:** the owner reports that the phone test passed at the earlier address
 - 12 accounts opened at once through three local servers sharing one relayer all succeed
 
+- Email reminders: the owner proves the plan is theirs with their passkey, confirms by email, and is
+  reminded as the deadline nears, when it passes, and when a claim starts. Tested in a browser
+  against the real database and testnet, with a stand-in for the email provider
+
 ## Not proven yet
+
+- A real reminder email. The live site hides reminders until Resend is connected
 
 - The phone test at https://legacyx.lifestyle
 - The same claim with testnet USDC
@@ -32,7 +38,7 @@ transaction hash. Each one was matched to the policy's own error code.
 ## Next
 
 - Repeat the phone test at the new address
-- Reminders, so an owner who forgets to check in hears about it
+- Connect Resend and send a real reminder
 - A second owner passkey, for a lost phone
 
 ## Behaviour the spec left open

@@ -31,7 +31,8 @@ monitor can never move funds. The policy has no admin key and no upgrade functio
 | Fees | Paid by testnet accounts our relayer controls. The heir needs no XLM |
 | USDC | Not tested yet. Runs so far used testnet XLM |
 | Invites on Supabase | Working on the live site. Local runs use a file |
-| Reminders, activity monitor service, USDC from other chains | Not built |
+| Email reminders | Built and tested with a stand-in for the email provider. Off on the live site until an email account is connected |
+| Activity monitor service, USDC from other chains | Not built |
 
 Policy on testnet: `CDGAW4FCPHE5JIAWONDARBW6WZC643U6FN3WOZODS5FOJUMVJX4VMREM`
 

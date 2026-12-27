@@ -2,6 +2,7 @@ import "server-only";
 import { mkdir, readFile, rename, writeFile } from "node:fs/promises";
 import path from "node:path";
 import type { InviteRole } from "../invite-types";
+import { supabaseTable } from "./supabase";
 
 /** Mirrors the table in services/supabase/invites.sql. Holds no names or emails. */
 export type InviteRow = {
@@ -68,21 +69,7 @@ export function fileStore(file: string): InviteStore {
 }
 
 export function supabaseStore(url: string, serviceKey: string): InviteStore {
-  const request = async (method: string, query: string, body?: object): Promise<InviteRow[]> => {
-    const response = await fetch(`${url}/rest/v1/invites${query}`, {
-      method,
-      headers: {
-        apikey: serviceKey,
-        authorization: `Bearer ${serviceKey}`,
-        "content-type": "application/json",
-        prefer: "return=representation",
-      },
-      body: body ? JSON.stringify(body) : undefined,
-      cache: "no-store",
-    });
-    if (!response.ok) throw new Error(`Supabase ${method} failed with ${response.status}`);
-    return (await response.json()) as InviteRow[];
-  };
+  const request = supabaseTable<InviteRow>(url, serviceKey, "invites");
   const match = (hash: string) => `?token_hash=eq.${encodeURIComponent(hash)}`;
 
   return {

@@ -2,6 +2,7 @@ import "server-only";
 import { ChainError } from "../errors";
 import { RelayRefused } from "./relay-guard";
 import { InviteError } from "./invites";
+import { ReminderError } from "./reminders";
 
 const WINDOW_MS = 60_000;
 const hits = new Map<string, { count: number; resetAt: number }>();
@@ -21,7 +22,7 @@ function overLimit(key: string, limit: number): boolean {
 
 type Body = Record<string, unknown>;
 
-export function route(name: string, limit: number, handler: (body: Body) => Promise<object>) {
+export function route(name: string, limit: number, handler: (body: Body, request: Request) => Promise<object>) {
   return async (request: Request): Promise<Response> => {
     const ip = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ?? "local";
     if (overLimit(`${name}:${ip}`, limit)) {
@@ -37,12 +38,12 @@ export function route(name: string, limit: number, handler: (body: Body) => Prom
       return Response.json({ error: "This request couldn't be read." }, { status: 400 });
     }
     try {
-      return Response.json(await handler(body as Body));
+      return Response.json(await handler(body as Body, request));
     } catch (err) {
       if (err instanceof ChainError) {
         return Response.json({ error: err.message, code: err.code }, { status: 409 });
       }
-      if (err instanceof RelayRefused || err instanceof InviteError) {
+      if (err instanceof RelayRefused || err instanceof InviteError || err instanceof ReminderError) {
         return Response.json({ error: err.message }, { status: 400 });
       }
       console.error(`${name} failed`, err);

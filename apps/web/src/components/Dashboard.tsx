@@ -11,6 +11,7 @@ import { useAction, useNow, usePlan } from "./hooks";
 import { InvitePerson } from "./InvitePerson";
 import { Money } from "./Money";
 import { PlanProgress } from "./PlanProgress";
+import { Reminders } from "./Reminders";
 import { Button, ErrorNote, OutcomeNote, ShareLink, type Outcome } from "./ui";
 
 type Props = {
@@ -144,6 +145,7 @@ export function Dashboard({ session, plan, draft, started, onDraft, onRemoved }:
           )}
         </section>
       </div>
+      <Reminders session={session} plan={plan} />
       <section className="block">
         <h2>Change heir or stop the plan</h2>
         <p>To choose a different heir or new timing, stop this plan and make another. Your money stays in your account.</p>
