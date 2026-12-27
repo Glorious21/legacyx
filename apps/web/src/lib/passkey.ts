@@ -1,10 +1,19 @@
 import { fromHex, toHex, type Bytes } from "./bytes";
 import { accountAddress, bytes, credentialIdOf, keyDataFrom, rawSignature, struct } from "./encoding";
-import { RELAYER } from "./config";
+import { APP_URL, RELAYER } from "./config";
 
 export type Session = { account: string; keyData: string };
 
 export class PasskeyError extends Error {}
+
+/**
+ * The domain a passkey belongs to. Browsers refuse a domain other than the page's own, so any
+ * other address, such as the backup site or localhost, uses its own and has separate passkeys.
+ */
+export function passkeyDomain(hostname: string, appUrl = APP_URL): string {
+  const main = appUrl ? new URL(appUrl).hostname : hostname;
+  return hostname.endsWith(`.${main}`) ? main : hostname;
+}
 
 const cancelled = (err: unknown) =>
   err instanceof DOMException && (err.name === "NotAllowedError" || err.name === "AbortError");
@@ -23,7 +32,7 @@ export async function createPasskey(name: string): Promise<{ keyData: string }> 
   try {
     credential = await navigator.credentials.create({
       publicKey: {
-        rp: { name: "LegacyX" },
+        rp: { id: passkeyDomain(location.hostname), name: "LegacyX" },
         user: { id: crypto.getRandomValues(new Uint8Array(32)), name, displayName: name },
         challenge: crypto.getRandomValues(new Uint8Array(32)),
         pubKeyCredParams: [{ type: "public-key", alg: -7 }],
@@ -51,6 +60,7 @@ async function assert(challenge: Bytes, credentialId?: Bytes): Promise<PublicKey
     const credential = await navigator.credentials.get({
       publicKey: {
         challenge,
+        rpId: passkeyDomain(location.hostname),
         userVerification: "required",
         allowCredentials: credentialId ? [{ type: "public-key", id: credentialId }] : [],
       },

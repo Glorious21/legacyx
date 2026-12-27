@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { button, done, openOwner, person } from "./people";
+import { button, done, openOwner, person, savedPasskeySites } from "./people";
 
 for (const width of [360, 768, 1280]) {
   test(`home fits a ${width}px screen and the example works`, async ({ page }) => {
@@ -17,6 +17,7 @@ for (const width of [360, 768, 1280]) {
 
 test("a new owner opens an account and adds test money", async ({ browser }) => {
   const owner = await openOwner(browser);
+  expect(savedPasskeySites(owner)).toEqual([new URL(owner.url()).hostname]);
   await button(owner, /to try this out/).click();
   await done(owner, "Test money added.");
   await expect(owner.getByTestId("balance")).toHaveText(/^10\.00 /);

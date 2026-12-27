@@ -1,10 +1,17 @@
 import { expect, type Browser, type Page } from "@playwright/test";
 
+const passkeySites = new WeakMap<Page, string[]>();
+/** The domains of the passkeys saved on this person's device. */
+export const savedPasskeySites = (page: Page): string[] => passkeySites.get(page) ?? [];
+
 /** A separate browser with its own passkey device, standing in for one person's phone. */
 export async function person(browser: Browser): Promise<Page> {
   const context = await browser.newContext({ viewport: { width: 390, height: 844 } });
   const page = await context.newPage();
   const cdp = await context.newCDPSession(page);
+  const sites: string[] = [];
+  passkeySites.set(page, sites);
+  cdp.on("WebAuthn.credentialAdded", ({ credential }) => sites.push(credential.rpId ?? ""));
   await cdp.send("WebAuthn.enable");
   await cdp.send("WebAuthn.addVirtualAuthenticator", {
     options: {
@@ -32,6 +39,7 @@ export async function invite(browser: Browser, owner: Page, role: "heir" | "lawy
   await owner.getByLabel(`Your ${role}’s name`).fill(name);
   await button(owner, "Make an invite link").click();
   const link = await owner.getByLabel(`Send this link to ${name}`).inputValue();
+  expect(new URL(link).origin).toBe(new URL(owner.url()).origin);
   const guest = await person(browser);
   await guest.goto(link);
   await button(guest, "Accept with a passkey").click();

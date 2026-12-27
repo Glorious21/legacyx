@@ -2,11 +2,13 @@ import type { Metadata, Viewport } from "next";
 import { Atkinson_Hyperlegible_Next } from "next/font/google";
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { APP_URL } from "@/lib/config";
 import "./globals.css";
 
 const font = Atkinson_Hyperlegible_Next({ subsets: ["latin"], variable: "--font" });
 
 export const metadata: Metadata = {
+  ...(APP_URL && { metadataBase: new URL(APP_URL), alternates: { canonical: "./" } }),
   title: "LegacyX: leave your crypto to someone you trust",
   description:
     "If you go silent, the person you chose can claim your money with a fingerprint. Until then only you can move it. Testnet only.",
