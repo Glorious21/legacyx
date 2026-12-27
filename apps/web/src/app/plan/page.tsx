@@ -37,6 +37,15 @@ export default function PlanPage() {
     }
   }, [session]);
   useEffect(() => void load(), [load]);
+  // Money can show up a moment after it was sent. Once a plan exists, the dashboard does this itself.
+  useEffect(() => {
+    if (!session || plan !== null) return;
+    const timer = setInterval(() => {
+      if (document.visibilityState !== "visible") return;
+      getBalance(session.account).then(setBalance, () => undefined);
+    }, 5000);
+    return () => clearInterval(timer);
+  }, [session, plan]);
 
   const changeDraft = useCallback((change: Partial<Draft>) => {
     setDraft((current) => {
