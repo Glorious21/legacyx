@@ -5,6 +5,7 @@
     "node": ">=22.12"
   },
   "scripts": {
+    "demo": "node scripts/setup.mjs && next dev",
     "dev": "next dev",
     "build": "next build",
     "start": "next start",

@@ -60,6 +60,15 @@ What changed:
 - A content security policy
 - A higher network fee bid, and dropped transactions sent again
 
+## New design and one-command demo
+
+The dark design went live on 28 Dec. All 18 browser tests passed at https://legacyx.lifestyle, but across
+two runs: 14 passed in the first, two hit the five-minute limit on a busy laptop, and the run stopped
+before the last two. Those four passed when run again.
+
+`npm run demo` was tried in a fresh clone on Windows. A claim with a lawyer and an owner's veto both
+passed there in the browser tests.
+
 ## Not proven yet
 
 - A backup passkey made and used on real devices

@@ -50,7 +50,7 @@
 .heir { display: flex; align-items: center; gap: 0.6rem; font-size: 0.875rem; padding: 0.6rem 0.75rem; border-radius: var(--radius-m); background: rgb(255 255 255 / 0.08); }
 .avatar {
   display: grid; place-items: center; width: 1.9rem; height: 1.9rem; border-radius: 50%;
-  background: var(--indigo-soft); color: var(--indigo); font-weight: 800;
+  background: var(--indigo-soft); color: var(--text); font-weight: 800;
 }
 .fakebutton {
   display: block; text-align: center; font-weight: 700; padding: 0.7rem; border-radius: var(--radius-pill);

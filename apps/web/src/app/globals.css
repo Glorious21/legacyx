@@ -295,7 +295,7 @@ a.button.lamp:hover::after { translate: 0.2rem 0; }
 .state > p { color: var(--muted); font-size: 1.125rem; }
 .state.received { border-color: color-mix(in srgb, var(--green) 50%, var(--border)); }
 .state.received::before { background: radial-gradient(closest-side, color-mix(in srgb, var(--green) 35%, transparent), transparent); }
-.received-mark {
+.state > .received-mark {
   display: grid; place-items: center; width: 3.75rem; height: 3.75rem; border-radius: 50%;
   background: var(--green); color: #04130b; font-size: 1.875rem; font-weight: 800; line-height: 1;
   box-shadow: 0 0 2rem color-mix(in srgb, var(--green) 50%, transparent);
