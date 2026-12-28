@@ -34,3 +34,6 @@
   secret the heir must keep for years is easily lost. The cost is that the operator can read them.
 - **Changing the heir means stopping the plan and making a new one.** The policy reads the heir
   from the account rule, so the two can never disagree.
+- **Pushing to GitHub doesn't deploy.** The site is deployed from `apps/web` with the Vercel CLI after the
+  tests pass. The `vercel.json` in the top folder turns off Vercel's own builds, which ran from the wrong
+  folder and replaced the site with an empty one.
