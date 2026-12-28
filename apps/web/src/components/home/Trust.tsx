@@ -8,6 +8,22 @@ const ROLES = [
   ["LegacyX", "Has no key to your account. The plan’s contract can’t be changed by us."],
 ] as const;
 
+const FACTS = [
+  ["0", "seed phrases to write down"],
+  ["0", "fees for your heir to pay"],
+  ["0", "admin keys on the contract"],
+  ["35", "tests on the rules contract"],
+] as const;
+
+/** Plain facts, right under the hero. */
+export function Proof() {
+  return (
+    <dl className="proof">
+      {FACTS.map(([value, what]) => <div key={what}><dt>{what}</dt><dd>{value}</dd></div>)}
+    </dl>
+  );
+}
+
 export function WhoCanDoWhat() {
   return (
     <section className="band who">

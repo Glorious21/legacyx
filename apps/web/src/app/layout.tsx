@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Atkinson_Hyperlegible_Next } from "next/font/google";
+import { Atkinson_Hyperlegible_Next, Instrument_Serif } from "next/font/google";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { APP_URL } from "@/lib/config";
@@ -7,6 +7,7 @@ import "../styles/tokens.css";
 import "./globals.css";
 
 const font = Atkinson_Hyperlegible_Next({ subsets: ["latin"], variable: "--font" });
+const display = Instrument_Serif({ subsets: ["latin"], weight: "400", style: ["normal", "italic"], variable: "--font-display" });
 
 export const metadata: Metadata = {
   ...(APP_URL && { metadataBase: new URL(APP_URL), alternates: { canonical: "./" } }),
@@ -14,11 +15,11 @@ export const metadata: Metadata = {
   description:
     "If you go silent, the person you chose can claim your money with a fingerprint. Until then only you can move it. Testnet only.",
 };
-export const viewport: Viewport = { themeColor: "#1d2a63" };
+export const viewport: Viewport = { themeColor: "#07070b" };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="en" className={font.variable}>
+    <html lang="en" className={`${font.variable} ${display.variable}`}>
       <body>
         <a className="skip" href="#main">Skip to content</a>
         <header className="top">

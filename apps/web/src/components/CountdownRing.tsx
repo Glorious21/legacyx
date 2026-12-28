@@ -17,7 +17,7 @@ export function CountdownRing({ share, value, label }: Props) {
   const left = Math.min(1, Math.max(0, share));
   const [number, ...unit] = value.split(" ");
   return (
-    <div className={styles.ring}>
+    <div className={styles.ring} data-now={left === 0 || undefined}>
       <svg viewBox="0 0 120 120" aria-hidden="true">
         <circle className={styles.track} cx="60" cy="60" r={R} />
         <circle className={styles.left} cx="60" cy="60" r={R}

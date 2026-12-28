@@ -98,18 +98,20 @@ export default function PlanPage() {
       <PotPlan key={selected} session={open} draftKey={selected === session.account ? "" : selected}
         shortcuts={others.map((pot) => ({ name: potName(names, pot), account: pot.account }))}
         onChanged={refresh} />
-      {(pots.length > 1 || pots[0]?.plan) && (
-        <NewPot session={session} count={pots.length} onMade={(account, name) => {
-          const next = { ...names, [account]: name };
-          savePotNames(next);
-          setNames(next);
-          setSelected(account);
-          void refresh();
-          window.scrollTo(0, 0);
-        }} />
-      )}
-      {pots.length > 0 && <BackupPasskeys session={session} pots={pots} onChanged={refresh} />}
-      <Button kind="plain" onClick={signOut}>Sign out on this device</Button>
+      <div className="columns">
+        {(pots.length > 1 || pots[0]?.plan) && (
+          <NewPot session={session} count={pots.length} onMade={(account, name) => {
+            const next = { ...names, [account]: name };
+            savePotNames(next);
+            setNames(next);
+            setSelected(account);
+            void refresh();
+            window.scrollTo(0, 0);
+          }} />
+        )}
+        {pots.length > 0 && <BackupPasskeys session={session} pots={pots} onChanged={refresh} />}
+      </div>
+      <div className="page-end"><Button kind="plain" onClick={signOut}>Sign out on this device</Button></div>
     </div>
   );
 }

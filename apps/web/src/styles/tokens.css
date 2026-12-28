@@ -1,32 +1,56 @@
-/* Design tokens: the one place to change how LegacyX looks. */
+/* Design tokens: the one place to change how LegacyX looks. Theme: dark heirloom. */
 :root {
+  color-scheme: dark;
+
   /* Colour */
-  --indigo: #1d2a63;
-  --indigo-deep: #131c47;
-  --indigo-night: #0b1133;
-  --indigo-soft: #dfe5f5;
-  --paper: #f3f5fa;
-  --ink: #161b33;
-  --quiet-ink: #535b78;
-  --on-dark-quiet: #cdd5ef;
-  --lamp: #f6bd3b;
-  --lamp-glow: color-mix(in srgb, var(--lamp) 35%, transparent);
-  --leaf: #1f6b4a;
-  --clay: #a33a24;
-  --line: #c5cce0;
+  --bg: #07070b;
+  --bg-raised: #0e0e15;
+  --surface: rgb(255 255 255 / 0.035);
+  --surface-strong: rgb(255 255 255 / 0.07);
+  --border: rgb(255 255 255 / 0.09);
+  --border-strong: rgb(255 255 255 / 0.2);
+  --text: #f4f1ea;
+  --muted: #a7a6b4;
+  --faint: #74737f;
+  --gold: #e8b54a;
+  --gold-light: #f6d68a;
+  --gold-glow: color-mix(in srgb, var(--gold) 32%, transparent);
+  --green: #62d6a0;
+  --red: #ff8473;
+  --violet-glow: color-mix(in srgb, #6d5cff 30%, transparent);
+
+  /* Older names, kept so every component follows the theme */
+  --paper: var(--bg);
+  --ink: var(--text);
+  --quiet-ink: var(--muted);
+  --on-dark-quiet: var(--muted);
+  --lamp: var(--gold);
+  --lamp-glow: var(--gold-glow);
+  --indigo: #12121b;
+  --indigo-deep: #0a0a10;
+  --indigo-night: #040406;
+  --indigo-soft: var(--surface-strong);
+  --leaf: var(--green);
+  --clay: var(--red);
+  --line: var(--border);
+
+  /* Type */
+  --font-body: var(--font), system-ui, sans-serif;
+  --font-serif: var(--font-display), Georgia, "Times New Roman", serif;
 
   /* Shape */
   --radius-s: 0.5rem;
-  --radius-m: 0.75rem;
-  --radius-l: 1.25rem;
+  --radius-m: 0.875rem;
+  --radius-l: 1.5rem;
   --radius-pill: 999px;
 
   /* Depth */
-  --shadow-card: 0 1px 2px rgb(22 27 51 / 0.06);
-  --shadow-float: 0 1.5rem 3rem -1rem rgb(5 9 35 / 0.55), 0 0 0 1px rgb(255 255 255 / 0.08);
+  --shadow-card: 0 1px 0 rgb(255 255 255 / 0.04) inset, 0 1.5rem 3rem -1.5rem rgb(0 0 0 / 0.6);
+  --shadow-float: 0 2rem 4rem -1rem rgb(0 0 0 / 0.75), 0 0 0 1px rgb(255 255 255 / 0.08);
 
   /* Space */
-  --gutter: clamp(1rem, 5vw, 4rem);
+  --gutter: clamp(1.25rem, 5vw, 5rem);
+  --content: 76rem;
 
   /* Motion */
   --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);

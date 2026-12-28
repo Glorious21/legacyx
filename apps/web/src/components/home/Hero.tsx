@@ -6,7 +6,7 @@ export function Hero() {
     <section className="hero">
       <div className="hero-text">
         <p className="badge">On Stellar’s test network · no real money</p>
-        <h1>If you stop being here, can your family open your wallet?</h1>
+        <h1>If you stop being here, can your family <em>open your wallet?</em></h1>
         <p>
           While you’re here, only your passkey can move your money. If you go quiet, the person you
           chose can claim it with a fingerprint.
