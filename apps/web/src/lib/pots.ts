@@ -6,7 +6,7 @@ import type { PlanRef } from "./invite-types";
 import type { Session } from "./passkey";
 
 /**
- * A pot is an account of its own, opened by the same passkey. Pots can't share an account: an
+ * The site calls a pot a "fund". A pot is an account of its own, opened by the same passkey. Pots can't share an account: an
  * heir can take all of the token in one, so the first heir to claim could empty everybody's.
  */
 export type Pot = {

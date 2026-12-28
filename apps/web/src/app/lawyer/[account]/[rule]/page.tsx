@@ -45,7 +45,7 @@ export default function LawyerPage() {
           <p>Confirming doesn’t move any money and doesn’t shorten any wait. If the owner checks in, your confirmation is cancelled.</p>
           <label className="check">
             <input type="checkbox" checked={sure} onChange={(event) => setSure(event.target.checked)} />
-            I have good reason to believe the owner has died or can no longer act
+            I have good reason to believe the owner can no longer act for themselves
           </label>
           <Button onClick={confirm} disabled={!sure} working={busy && "Confirming…"}>Confirm</Button>
         </>

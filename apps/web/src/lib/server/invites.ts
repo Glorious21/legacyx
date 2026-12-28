@@ -24,7 +24,7 @@ const view = (row: InviteRow): InviteView => ({
 });
 
 export async function createInvite(role: unknown) {
-  if (role !== "heir" && role !== "lawyer" && role !== "backup") throw new InviteError("Choose heir or lawyer.");
+  if (role !== "heir" && role !== "lawyer" && role !== "backup") throw new InviteError("Choose beneficiary or lawyer.");
   const token = secret();
   const ownerKey = secret();
   await store().create({

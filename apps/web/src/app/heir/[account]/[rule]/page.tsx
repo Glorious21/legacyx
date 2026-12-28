@@ -95,7 +95,7 @@ export default function HeirPage() {
       {stage === "open" && isHeir && <HeirMoney session={session} />}
       {!isHeir && (
         <>
-          <h2>Are you the heir?</h2>
+          <h2>Are you the beneficiary?</h2>
           <p>{session ? "The passkey saved here isn’t the one in this plan." : "Sign in with the passkey you made when you accepted the invite."}</p>
           <SignIn onSession={signIn} />
         </>

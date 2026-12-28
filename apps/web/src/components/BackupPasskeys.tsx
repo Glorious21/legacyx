@@ -53,7 +53,7 @@ export function BackupPasskeys({ session, pots, onChanged }: Props) {
   const finish = (keyData: string) => run("finish", async () => {
     try {
       const { hash } = await cover(keyData);
-      setOutcome({ text: "Your backup now opens every pot.", hash });
+      setOutcome({ text: "Your backup now opens every fund.", hash });
     } finally {
       await onChanged();
     }
@@ -72,7 +72,7 @@ export function BackupPasskeys({ session, pots, onChanged }: Props) {
   });
 
   const keys = [...new Set(pots.flatMap((pot) => pot.backups.map((backup) => backup.keyData)))];
-  const prompts = pots.length > 1 ? ` Your passkey will be asked for ${pots.length} times, once for each pot.` : "";
+  const prompts = pots.length > 1 ? ` Your passkey will be asked for ${pots.length} times, once for each fund.` : "";
 
   return (
     <section className="block">
@@ -93,12 +93,12 @@ export function BackupPasskeys({ session, pots, onChanged }: Props) {
               <li key={keyData} className="stack">
                 <p>
                   <strong>Backup {index + 1}</strong>{keyData === session.keyData && ", used on this device"}
-                  {covered < pots.length && `. It opens ${covered} of your ${pots.length} pots.`}
+                  {covered < pots.length && `. It opens ${covered} of your ${pots.length} funds.`}
                 </p>
                 <div className="row">
                   {covered < pots.length && keyData !== session.keyData && (
                     <Button onClick={() => finish(keyData)} disabled={busy !== null} working={busy === "finish" && "Adding…"}>
-                      Add it to every pot
+                      Add it to every fund
                     </Button>
                   )}
                   {keyData !== session.keyData && (removing === keyData

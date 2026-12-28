@@ -114,7 +114,7 @@ const onPolicy = (method: string, plan: PlanRef, ...rest: xdr.ScVal[]): Call =>
 async function asOwner(session: Session): Promise<As> {
   if (!session.mainKey) return { session, account: session.account, ruleId: OWNER_RULE };
   const backup = (await loadRules(session.account)).backups.find(({ keyData }) => keyData === session.keyData);
-  if (!backup) throw new Error("This backup passkey doesn't open this pot, or it was removed.");
+  if (!backup) throw new Error("This backup passkey doesn't open this fund, or it was removed.");
   return { session, account: session.account, ruleId: backup.ruleId };
 }
 

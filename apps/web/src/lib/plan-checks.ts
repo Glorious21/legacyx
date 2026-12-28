@@ -14,11 +14,11 @@ type People = {
 export function personProblem(role: InviteRole, person: Accepted, people: People): string | null {
   if (person.keyData === people.ownerKey) {
     return role === "heir"
-      ? "That’s your own account. Your heir needs to open the link on their own phone."
+      ? "That’s your own account. Your beneficiary needs to open the link on their own phone."
       : "That’s your own account. Choose someone else.";
   }
   if (role === "lawyer" && (person.account === people.heirAccount || person.keyData === people.heirKey)) {
-    return "This is the same account as your heir. Choose someone else.";
+    return "This is the same account as your beneficiary. Choose someone else.";
   }
   if (role === "heir" && person.account === people.lawyerAccount) {
     return "This is the same account as your lawyer. Choose someone else.";

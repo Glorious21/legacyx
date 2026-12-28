@@ -38,7 +38,7 @@ export function countdown(status: Status, now: number): Countdown {
     case "open":
       return locked > 0
         ? { left: locked, share: 1, label: "until the lock date" }
-        : { left: 0, share: 0, label: "The heir can receive" };
+        : { left: 0, share: 0, label: "The beneficiary can receive" };
   }
 }
 
@@ -70,14 +70,14 @@ export function PlanProgress({ status, now }: { status: Status; now: number }) {
 export function stageForOthers(stage: Stage, status: Status, now: number): string {
   switch (stage) {
     case "active":
-      return `The owner checked in recently. If they stay quiet, a claim can start in ${duration(status.silenceEndsAt - now)}.`;
+      return `The owner checked in recently. If they don’t check in again, a claim can start in ${duration(status.silenceEndsAt - now)}.`;
     case "needs-lawyer":
-      return "The owner has gone quiet. The next step is for the lawyer to confirm what happened.";
+      return "The owner has missed their check-in. The next step is for the lawyer to confirm what happened.";
     case "ready":
-      return "The owner has gone quiet for long enough. A claim can start now.";
+      return "The owner hasn’t checked in for long enough. A claim can start now.";
     case "waiting":
       return `A claim is open. The owner can still cancel it. If they don't, the money can move in ${duration((status.transferFrom ?? now) - now)}.`;
     case "open":
-      return "The waiting period is over. The heir can receive the money.";
+      return "The waiting period is over. The beneficiary can receive the money.";
   }
 }

@@ -11,10 +11,10 @@ import { Button, ErrorNote } from "./ui";
 
 export type PotNames = Record<string, string>;
 export const potName = (names: PotNames, { account, index }: { account: string; index: number }): string =>
-  names[account] ?? (index === 0 ? "Main pot" : `Pot ${index + 1}`);
+  names[account] ?? (index === 0 ? "Main fund" : `Fund ${index + 1}`);
 
 function potState({ status }: Pot, now: number): { text: string; late: boolean } {
-  if (!status) return { text: "No heir yet", late: false };
+  if (!status) return { text: "No beneficiary yet", late: false };
   const stage = stageOf(status, now);
   if (stage === "active") return { text: `Check in before ${dateTime(status.silenceEndsAt)}`, late: false };
   return { text: status.claimStartedAt === null ? "You missed a check-in" : "Someone started a claim", late: true };
@@ -26,7 +26,7 @@ type ListProps = { pots: Pot[]; names: PotNames; selected: string; onSelect: (ac
 export function PotList({ pots, names, selected, onSelect }: ListProps) {
   const now = useNow();
   return (
-    <nav className="pots" aria-label="Your pots">
+    <nav className="pots" aria-label="Your funds">
       <ul>
         {pots.map((pot) => {
           const { text, late } = potState(pot, now);
@@ -42,7 +42,7 @@ export function PotList({ pots, names, selected, onSelect }: ListProps) {
           );
         })}
       </ul>
-      <p className="hint">Check in to each pot separately. One check-in doesn’t cover the others.</p>
+      <p className="hint">Check in to each fund separately. One check-in doesn’t cover the others.</p>
     </nav>
   );
 }
@@ -55,7 +55,7 @@ export function NewPot({ session, count, onMade }: NewProps) {
   if (count > MAX_POT) return null;
   // A pot opens with the first passkey, so one made from a backup could never be opened if that's lost.
   if (session.mainKey) {
-    return <p className="hint">You’re using a backup passkey. To make another pot, sign in with your first one.</p>;
+    return <p className="hint">You’re using a backup passkey. To make another fund, sign in with your first one.</p>;
   }
   const make = () => run("make", async () => {
     const { account } = await post<{ account: string }>("/api/accounts", { keyData: session.keyData, pot: count });
@@ -64,15 +64,15 @@ export function NewPot({ session, count, onMade }: NewProps) {
   });
   return (
     <section className="block">
-      <h2>Make another pot</h2>
-      <p>Set money aside for someone else. Each pot has its own money, heir and check-in, and opens with the same passkey.</p>
+      <h2>Make another fund</h2>
+      <p>Split your salary or income into a budget, with a fund for each part of it. Each fund has its own money, beneficiary and check-in, and opens with the same passkey.</p>
       <label className="field">
-        Name this pot
+        Name this fund
         <input value={name} maxLength={40} autoComplete="off" onChange={(event) => setName(event.target.value)} />
-        <span className="hint">For example, School fees. Only saved in this browser.</span>
+        <span className="hint">For example, Rent, Savings or School fees. Only saved in this browser.</span>
       </label>
       <ErrorNote>{error}</ErrorNote>
-      <Button kind="plain" onClick={make} disabled={!name.trim()} working={busy && "Making the pot…"}>Make this pot</Button>
+      <Button kind="plain" onClick={make} disabled={!name.trim()} working={busy && "Making the fund…"}>Make this fund</Button>
     </section>
   );
 }

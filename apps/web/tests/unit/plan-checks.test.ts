@@ -7,8 +7,8 @@ describe("one person can't hold two roles", () => {
   it.each([
     ["heir", { ownerKey: "ada" }, /your own account/],
     ["lawyer", { ownerKey: "ada" }, /your own account/],
-    ["lawyer", { ownerKey: "me", heirAccount: "C-ada" }, /as your heir/],
-    ["lawyer", { ownerKey: "me", heirKey: "ada" }, /as your heir/],
+    ["lawyer", { ownerKey: "me", heirAccount: "C-ada" }, /as your beneficiary/],
+    ["lawyer", { ownerKey: "me", heirKey: "ada" }, /as your beneficiary/],
     ["heir", { ownerKey: "me", lawyerAccount: "C-ada" }, /as your lawyer/],
   ] as const)("%s %#", (role, people, reason) => expect(personProblem(role, ada, people)).toMatch(reason));
 

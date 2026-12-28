@@ -58,7 +58,7 @@ export async function openOwner(browser: Browser): Promise<Page> {
 
 /** The owner makes a link, the other person accepts, and both compare the code. */
 export async function invite(browser: Browser, owner: Page, role: "heir" | "lawyer", name: string): Promise<Page> {
-  await owner.getByLabel(`Your ${role}’s name`).fill(name);
+  await owner.getByLabel(`Your ${role === "heir" ? "beneficiary" : role}’s name`).fill(name);
   await button(owner, "Make an invite link").click();
   const link = await owner.getByLabel(`Send this link to ${name}`).inputValue();
   expect(new URL(link).origin).toBe(new URL(owner.url()).origin);
@@ -80,7 +80,7 @@ export async function startDemoPlan(owner: Page): Promise<void> {
 }
 
 export const potButton = (owner: Page, name: string) =>
-  owner.getByRole("navigation", { name: "Your pots" }).getByRole("button", { name });
+  owner.getByRole("navigation", { name: "Your funds" }).getByRole("button", { name });
 export async function openPot(owner: Page, name: string): Promise<void> {
   await potButton(owner, name).click();
   await expect(potButton(owner, name)).toHaveAttribute("aria-current", "true");

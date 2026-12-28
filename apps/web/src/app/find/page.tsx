@@ -39,7 +39,7 @@ export default function FindPage() {
   return (
     <div className="page narrow">
       <h1>Find a plan you’re part of</h1>
-      <p>Did someone choose you as their heir or lawyer? Use the passkey you made when you accepted their invite.</p>
+      <p>Did someone choose you as their beneficiary or lawyer? Use the passkey you made when you accepted their invite.</p>
       <SignIn onSession={look} />
       <ErrorNote>{error}</ErrorNote>
       <div role="status">

@@ -5,7 +5,7 @@ const STEPS: { stage: Stage; label: string }[] = [
   { stage: "needs-lawyer", label: "Lawyer confirms" },
   { stage: "ready", label: "Claim can start" },
   { stage: "waiting", label: "Time to cancel" },
-  { stage: "open", label: "Heir can receive" },
+  { stage: "open", label: "Ready to receive" },
 ];
 
 /** Where a plan stands, as a row of steps. The lawyer's step shows only when the plan has a lawyer. */
