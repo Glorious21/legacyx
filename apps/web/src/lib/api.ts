@@ -37,3 +37,14 @@ export const reminders = {
   manage: (token: string, action: "confirm" | "stop") =>
     post<object>("/api/reminders/manage", { token, action }),
 };
+
+export type LetterState = "unavailable" | "none" | "saved";
+export const letters = {
+  state: (plan: PlanRef) => post<{ state: LetterState }>("/api/letters/status", plan),
+  save: (plan: PlanRef, text: string, at: number, proof: PasskeyProof) =>
+    post<object>("/api/letters/save", { ...plan, text, at, proof }),
+  read: (plan: PlanRef, at: number, proof: PasskeyProof) =>
+    post<{ text: string }>("/api/letters/read", { ...plan, at, proof }),
+  open: (plan: PlanRef, at: number, proof: PasskeyProof, hash: string | null) =>
+    post<{ text: string }>("/api/letters/open", { ...plan, at, proof, hash }),
+};

@@ -9,6 +9,7 @@ import type { Draft } from "@/lib/saved";
 import { stageOf, type Stage } from "@/lib/stage";
 import { useAction, useNow, usePlan } from "./hooks";
 import { InvitePerson } from "./InvitePerson";
+import { LetterEditor } from "./LetterEditor";
 import { Money, type Shortcut } from "./Money";
 import { PlanProgress } from "./PlanProgress";
 import { Reminders } from "./Reminders";
@@ -150,6 +151,7 @@ export function Dashboard({ session, plan, draft, started, onDraft, onRemoved, s
           )}
         </section>
       </div>
+      <LetterEditor session={session} plan={plan} />
       <Reminders session={session} plan={plan} />
       <section className="block">
         <h2>Change heir or stop the plan</h2>

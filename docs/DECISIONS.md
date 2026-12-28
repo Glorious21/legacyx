@@ -20,5 +20,12 @@
   passkeys, and accounts already made there would otherwise be lost.
 - **The token is configuration.** The live site uses testnet USDC. Local builds use testnet XLM
   unless told otherwise, because it is free. New users get one test token, as USDC is scarce.
+- **Each pot is its own account.** The policy has no limit on how much an heir takes, so two heirs on
+  one account would race for the whole balance. Pot numbers go into the account's salt, and pot 0
+  keeps the original salt, so earlier accounts are unchanged. A passkey finds its pots in order.
+- **Claim alerts go out when our relayer sends the claim.** A claim sent another way is noticed at
+  the daily check. The alert runs after the claim is answered, so email can't hold up a claim.
+- **Letters are encrypted by the server, not for the heir's key.** Passkeys can't decrypt, and a
+  secret the heir must keep for years is easily lost. The cost is that the operator can read them.
 - **Changing the heir means stopping the plan and making a new one.** The policy reads the heir
   from the account rule, so the two can never disagree.

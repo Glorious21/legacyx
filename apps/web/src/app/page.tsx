@@ -9,8 +9,8 @@ export default function Home() {
         <div className="hero-text">
           <h1>If you stop being here, can your family open your wallet?</h1>
           <p>
-            Choose who should have your crypto. While you keep checking in, only you can move it.
-            If you go quiet, they can claim it with a fingerprint.
+            While you’re here, only your passkey can move your money. If you go quiet, the person you
+            chose can claim it with a fingerprint.
           </p>
           <Link href="/plan" className="button lamp">Make a plan</Link>
         </div>
@@ -38,6 +38,24 @@ export default function Home() {
             <Link href="/plan" className="button lamp">Try it now</Link>
           </div>
         )}
+      </section>
+
+      <section className="band">
+        <h2>More than one person to think of?</h2>
+        <div className="answer">
+          <p>
+            <strong>Make a pot for each.</strong> One for your partner, one for school fees. Every pot has its own
+            money, heir and check-in, so one person’s claim can’t touch another’s. You open them all with the same passkey.
+          </p>
+          <p>
+            <strong>Hear about a claim.</strong> Turn on email reminders and we’ll write when a check-in is due, and
+            when someone starts a claim.
+          </p>
+          <p>
+            <strong>Leave a letter.</strong> Your heir can open it only after they receive the money. We encrypt it, but
+            the people who run LegacyX could still read it, so keep passwords and secret words out of it.
+          </p>
+        </div>
       </section>
 
       <section className="band who">

@@ -19,6 +19,14 @@ will, and a lawyer's confirmation in the app is not legal proof of death.
 5. When the window closes, and any age lock has passed, the heir can transfer
    the token.
 
+An owner can make several pots, each with its own heir. Every pot is a separate
+smart account opened by the same passkey, because the policy lets an heir take all
+of the token in an account.
+
+An owner can also leave a letter for each heir. The server releases it only after
+Stellar shows that the heir received the money. This is a rule our server applies,
+not the contract, and [whoever runs the server could read a letter](docs/THREAT_MODEL.md#who-can-read-a-letter).
+
 The heir can do nothing else with the account. The lawyer and the activity
 monitor can never move funds. The policy has no admin key and no upgrade function.
 

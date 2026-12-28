@@ -1,22 +1,19 @@
-import { createHash, generateKeyPairSync, sign } from "node:crypto";
-import { Address, Operation, nativeToScVal, xdr } from "@stellar/stellar-sdk";
 import { beforeEach, describe, expect, it } from "vitest";
 import type { Status } from "@/lib/chain";
 import { POLICY } from "@/lib/config";
 import { ChainError } from "@/lib/errors";
 import { reminderChallenge } from "@/lib/reminder-types";
+import { fakePasskey, ORIGIN, type Tweaks } from "./fake-passkey";
 import type { Mail } from "@/lib/server/mail";
 import type { ReminderRow } from "@/lib/server/reminder-store";
 import {
-  alertClaim, checkEveryPlan, claimStartedBy, confirmReminders, register, reminderState, stopReminders, urgency, type Services,
+  alertClaim, checkEveryPlan, confirmReminders, register, reminderState, stopReminders, urgency, type Services,
 } from "@/lib/server/reminders";
 
-const ORIGIN = "https://legacyx.lifestyle";
 const DAY = 86_400;
 const START = 1_800_000_000;
 const plan = { account: POLICY, ruleId: 1 };
-const { publicKey, privateKey } = generateKeyPairSync("ec", { namedCurve: "P-256" });
-const ownerKey = `${publicKey.export({ type: "spki", format: "der" }).subarray(-65).toString("hex")}${"aa".repeat(16)}`;
+const owner = fakePasskey();
 
 const planStatus = (change: Partial<Status> = {}): Status => ({
   heirKey: null, attester: null, silencePeriod: 100 * DAY, challengeWindow: 30 * DAY, lawyerFallback: 0,
@@ -57,7 +54,7 @@ beforeEach(() => {
       mails.push(mail);
     },
     status: async () => status(),
-    ownerKey: async () => ownerKey,
+    ownerKey: async () => owner.keyData,
     linkSecret: "test",
     origin: ORIGIN,
     now: () => (START + days * DAY) * 1000,
@@ -65,20 +62,8 @@ beforeEach(() => {
   };
 });
 
-type Tweaks = { origin?: string; domain?: string; flags?: number; signedEmail?: string; key?: typeof privateKey };
-function registration(email: string, tweaks: Tweaks = {}, at = on.now()) {
-  const { origin = ORIGIN, domain = "legacyx.lifestyle", flags = 5, signedEmail = email, key = privateKey } = tweaks;
-  const sha = (data: string | Buffer) => createHash("sha256").update(data).digest();
-  const authenticatorData = Buffer.concat([sha(domain), Buffer.from([flags, 0, 0, 0, 0])]);
-  const clientDataJSON = Buffer.from(JSON.stringify({
-    type: "webauthn.get", origin, challenge: Buffer.from(reminderChallenge(plan, signedEmail, at)).toString("base64url"),
-  }));
-  const signature = sign("sha256", Buffer.concat([authenticatorData, sha(clientDataJSON)]), key);
-  return { plan, email, at, proof: {
-    authenticatorData: authenticatorData.toString("hex"), clientDataJSON: clientDataJSON.toString("hex"),
-    signature: signature.toString("hex"),
-  } };
-}
+const registration = (email: string, { signedEmail = email, ...tweaks }: Tweaks & { signedEmail?: string } = {}, at = on.now()) =>
+  ({ plan, email, at, proof: owner.prove(reminderChallenge(plan, signedEmail, at), tweaks) });
 const linkIn = (mail: Mail | undefined) => /\/reminders#(\S+)/.exec(mail?.text ?? "")?.[1];
 async function turnOn(email = "ada@example.com") {
   await register(on, registration(email));
@@ -95,9 +80,8 @@ describe("setting up reminders", () => {
     expect(await reminderState(on, plan)).toBe("on");
   });
 
-  const stranger = generateKeyPairSync("ec", { namedCurve: "P-256" }).privateKey;
-  it.each<[string, Tweaks]>([
-    ["another passkey", { key: stranger }],
+  it.each<[string, Tweaks & { signedEmail?: string }]>([
+    ["another passkey", { as: fakePasskey() }],
     ["another site", { origin: "https://legacyx-app.vercel.app" }],
     ["a passkey of another domain", { domain: "legacyx-app.vercel.app" }],
     ["no fingerprint or screen lock", { flags: 1 }],
@@ -143,19 +127,6 @@ describe("a claim alert", () => {
     status = claimed;
     await alertClaim(on, plan);
     expect(mails).toHaveLength(0);
-  });
-
-  it("is only for calls that start a claim", () => {
-    const call = (method: string, contract = POLICY) => {
-      const op = Operation.invokeContractFunction({
-        contract, function: method, args: [new Address(POLICY).toScVal(), nativeToScVal(3, { type: "u32" })],
-      });
-      if (op.body.type !== "invokeHostFunction") throw new Error("unexpected");
-      return (op.body.invokeHostFunctionOp.hostFunction as xdr.HostFunction).toXdr("base64");
-    };
-    expect(claimStartedBy(call("start_claim"))).toEqual({ account: POLICY, ruleId: 3 });
-    expect(claimStartedBy(call("check_in"))).toBeNull();
-    expect(claimStartedBy(call("start_claim", "CBIELTK6YBZJU5UP2WWQEUCYKLPU6AUNZ2BQ4WWFEIE3USCIHMXQDAMA"))).toBeNull();
   });
 });
 

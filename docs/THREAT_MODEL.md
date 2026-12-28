@@ -16,12 +16,31 @@ Testnet prototype. Nobody outside the project has reviewed or audited it.
 | Relayer is down | The contracts don't depend on it. Any funded Stellar account can submit the same signed call | The app has no screen for that |
 | Reminder email fails | An email never changes a plan. A failed one is tried again the next day | The owner may hear late, or not at all, and must not rely on it |
 | Someone redirects the owner's reminders | Setting an address needs the owner's passkey, used on this site, and a click in the new inbox | Anyone who can read a reminder email can use its link to stop reminders |
+| One heir empties another heir's pot | Each pot is its own account, so a claim can only reach the money in that pot | The owner has to check in to every pot. Missing one lets a claim start on it |
+| Someone reads the letter early | The server gives it only to the heir's passkey, and only after a transaction where our policy contract let that heir take money | See "Who can read a letter" |
+| The letter is lost | Nothing | It is stored only in our database. Losing the database or the relayer's secret loses it. The money doesn't depend on it |
 | Site address changes | Passkeys are tied to `legacyx.lifestyle` | Passkeys made at the earlier address, `legacyx-app.vercel.app`, work only there. Losing the domain would lock people out of the app |
+
+## Who can read a letter
+
+- **The owner**, at any time, with their passkey.
+- **The heir**, with their passkey, after they receive that pot's money. An empty pot can't be
+  claimed, so its letter stays closed.
+- **Whoever runs LegacyX.** The server encrypts letters with a key made from the relayer's secret.
+  Anyone with both that secret and the database can read every letter, before any claim. So can
+  anyone who can change the code the server runs.
+- **Not the database alone.** Supabase holds only the encrypted text. The lawyer, other heirs and
+  the public can't read it either.
+
+The contract knows nothing about letters, so "only after a claim" is our server's promise. Making
+letters unreadable to us would mean the heir keeping a secret for years, and losing it would
+destroy the letter.
 
 ## Public information
 
 Anyone can see on Stellar that a plan exists, along with its accounts, balances, timings and
-lock date. Names stay in the owner's browser. The invite store holds hashes of the link
+lock date. Names, including pot names, stay in the owner's browser. All of an owner's pots carry
+the same public key, so anyone can tell they belong to one person. The invite store holds hashes of the link
 secrets, public keys and account addresses, and no names, emails or birth dates. If the owner
 turns on reminders, the server keeps their email address next to their plan's account, and
 deletes it when they stop.

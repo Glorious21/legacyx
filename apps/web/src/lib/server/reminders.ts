@@ -1,8 +1,8 @@
 import "server-only";
 import { createHmac, randomUUID, timingSafeEqual } from "node:crypto";
-import { Address, scValToNative, StrKey, xdr } from "@stellar/stellar-sdk";
+import { StrKey } from "@stellar/stellar-sdk";
 import { getStatus, loadSession, type Status } from "../chain";
-import { APP_URL, POLICY } from "../config";
+import { APP_URL } from "../config";
 import { ChainError } from "../errors";
 import type { PlanRef } from "../invite-types";
 import { reminderChallenge, type PasskeyProof, type ReminderState } from "../reminder-types";
@@ -182,16 +182,6 @@ export async function checkPlan(on: Services, row: ReminderRow): Promise<"sent" 
   });
   await on.store.update(row.id, { last_alive: status.lastAlive, level });
   return "sent";
-}
-
-/** The plan whose claim this call starts, or null for any other call. */
-export function claimStartedBy(funcXdr: string): PlanRef | null {
-  const func = xdr.HostFunction.fromXdr(funcXdr, "base64");
-  if (func.type !== "hostFunctionTypeInvokeContract") return null;
-  const { contractAddress, functionName, args } = func.invokeContract;
-  if (Address.fromScAddress(contractAddress).toString() !== POLICY || String(functionName) !== "start_claim") return null;
-  const [account, ruleId] = args.map((arg) => scValToNative(arg) as unknown);
-  return planFrom(account, ruleId);
 }
 
 /** Tells the owner straight away, instead of at the next daily check. */

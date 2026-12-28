@@ -2,6 +2,7 @@ import "server-only";
 import { ChainError } from "../errors";
 import { RelayRefused } from "./relay-guard";
 import { InviteError } from "./invites";
+import { LetterError } from "./letters";
 import { ReminderError } from "./reminders";
 
 const WINDOW_MS = 60_000;
@@ -43,7 +44,8 @@ export function route(name: string, limit: number, handler: (body: Body, request
       if (err instanceof ChainError) {
         return Response.json({ error: err.message, code: err.code }, { status: 409 });
       }
-      if (err instanceof RelayRefused || err instanceof InviteError || err instanceof ReminderError) {
+      if (err instanceof RelayRefused || err instanceof InviteError ||
+          err instanceof ReminderError || err instanceof LetterError) {
         return Response.json({ error: err.message }, { status: 400 });
       }
       console.error(`${name} failed`, err);

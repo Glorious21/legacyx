@@ -1,6 +1,7 @@
 "use client";
 import { useState } from "react";
 import { useAction, useNow, usePlan } from "@/components/hooks";
+import { LetterReader } from "@/components/LetterReader";
 import { PlanProgress, stageForOthers } from "@/components/PlanProgress";
 import { SignIn } from "@/components/SignIn";
 import { Button, ErrorNote, OutcomeNote, type Outcome } from "@/components/ui";
@@ -8,6 +9,7 @@ import { usePerson } from "@/components/usePerson";
 import { claim, startClaim } from "@/lib/chain";
 import { explorerContract } from "@/lib/config";
 import { amount, dateTime } from "@/lib/format";
+import { saveClaim } from "@/lib/saved";
 import { stageOf } from "@/lib/stage";
 
 const TITLES = {
@@ -41,6 +43,7 @@ export default function HeirPage() {
   const receive = () => run("claim", async () => {
     if (!session) return;
     const { hash } = await claim(session, plan, balance);
+    saveClaim(plan, hash);
     setReceived(balance);
     setOutcome({ text: "The money is in your account.", hash });
     await refresh();
@@ -52,6 +55,7 @@ export default function HeirPage() {
         <h1>You received {amount(received)}</h1>
         <OutcomeNote outcome={outcome} />
         <p>It’s in your own account now. Only your passkey can move it.</p>
+        {session && <LetterReader session={session} plan={plan} />}
         {session && <p><a href={explorerContract(session.account)} target="_blank" rel="noreferrer">See your account on Stellar</a></p>}
       </div>
     );
@@ -76,7 +80,10 @@ export default function HeirPage() {
       )}
       {stage === "open" && isHeir && (balance > 0n
         ? <Button onClick={receive} working={busy === "claim" && "Moving the money…"}>Receive {amount(balance)}</Button>
-        : <p>There’s no money left in this account.</p>)}
+        : <>
+            <p>There’s no money left in this account.</p>
+            <LetterReader session={session} plan={plan} />
+          </>)}
       {!isHeir && (
         <>
           <h2>Are you the heir?</h2>

@@ -1,4 +1,4 @@
-import type { Accepted, InviteRole } from "./invite-types";
+import type { Accepted, InviteRole, PlanRef } from "./invite-types";
 import type { Session } from "./passkey";
 
 /** Sessions hold no secrets: signing always needs the passkey itself. */
@@ -41,3 +41,8 @@ export const loadDraft = (pot: string) => ({ ...EMPTY_DRAFT, ...readJson<Partial
 export const saveDraft = (draft: Draft, pot: string) => write(draftName(pot), draft);
 export const loadPotNames = () => readJson<Record<string, string>>("legacyx.pots") ?? {};
 export const savePotNames = (names: Record<string, string>) => write("legacyx.pots", names);
+
+/** The transaction in which this heir received a plan's money. */
+const claimName = ({ account, ruleId }: PlanRef) => `legacyx.claim.${account}.${ruleId}`;
+export const loadClaim = (plan: PlanRef) => readJson<string>(claimName(plan));
+export const saveClaim = (plan: PlanRef, hash: string) => write(claimName(plan), hash);

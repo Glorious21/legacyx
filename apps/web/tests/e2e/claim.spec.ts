@@ -181,3 +181,48 @@ test("each pot has its own money, heir and claim", async ({ browser }) => {
   await expect(potButton(owner, "Main pot")).toBeVisible();
   await expect(potButton(owner, "School fees")).toBeVisible();
 });
+
+test("the letter opens for the heir once the money has moved", async ({ browser }) => {
+  const owner = await openOwner(browser);
+  await addTestMoney(owner);
+  const heir = await invite(browser, owner, "heir", "Ada");
+  await startQuickPlan(owner);
+
+  const letter = owner.getByRole("textbox", { name: "Your letter" });
+  const available = await letter.waitFor({ timeout: 15_000 }).then(() => true, () => false);
+  test.skip(!available, "this server has no letter storage");
+  const words = "Dear Ada,\nThe house papers are with Mr Bello.";
+  await letter.fill("A first try");
+  await button(owner, "Save my letter").click();
+  await expect(owner.getByText("Your letter is saved.")).toBeVisible();
+  await expect(letter).toHaveCount(0);
+  await button(owner, "Read or change my letter").click();
+  await expect(letter).toHaveValue("A first try");
+  await letter.fill(words);
+  await button(owner, "Save my letter").click();
+  await expect(letter).toHaveCount(0);
+
+  await openMyPage(heir);
+  await button(heir, "Start the claim").click();
+  await done(heir, "The claim has started.");
+  await expect(button(heir, /^Receive 1\.00/)).toBeVisible({ timeout: 100_000 });
+  await expect(heir.getByText("There’s a letter for you")).toHaveCount(0);
+  await button(heir, /^Receive 1\.00/).click();
+  await done(heir, "The money is in your account.");
+  await button(heir, "Open the letter").click();
+  await expect(heir.getByTestId("letter")).toHaveText(words, { useInnerText: true });
+  await picture(heir, "letter");
+
+  // It's still there after a reload, with nothing left to receive and no record in this browser.
+  await heir.evaluate(() => {
+    for (const key of Object.keys(localStorage)) if (key.startsWith("legacyx.claim.")) localStorage.removeItem(key);
+  });
+  await heir.reload();
+  await button(heir, "Open the letter").click();
+  await expect(heir.getByTestId("letter")).toContainText("Mr Bello");
+
+  // Stopping the plan deletes the letter, which also tidies up after this test.
+  await button(owner, "Stop the plan").click();
+  await button(owner, "Yes, stop the plan").click();
+  await expect(owner.getByRole("heading", { name: "Make your plan" })).toBeVisible();
+});
