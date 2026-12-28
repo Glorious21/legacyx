@@ -16,7 +16,6 @@ type Mode = "loading" | "live" | "flat";
 export function Story() {
   const canvas = useRef<HTMLCanvasElement>(null);
   const story = useRef<HTMLElement>(null);
-  const opening = useRef<HTMLDivElement>(null);
   const keys = useRef<HTMLDivElement>(null);
   const stage = useRef<Stage | null>(null);
   const [mode, setMode] = useState<Mode>("loading");
@@ -42,7 +41,7 @@ export function Story() {
     import("../cards/scene")
       .then(({ createStage }) => gone ? null : createStage({
         canvas: canvas.current!, story: story.current!, onChapter, onFront: setFront,
-        textBottom: () => opening.current!.offsetTop + opening.current!.offsetHeight,
+        textBottom: (chapter) => { const words = chapters[chapter]!.firstElementChild as HTMLElement; return words.offsetTop + words.offsetHeight; },
       }))
       .then((made) => {
         if (gone) return made?.dispose();
@@ -78,7 +77,7 @@ export function Story() {
       <span id="how" className={styles.anchor} />
       <div className={styles.pin}>
         <div className={`${styles.chapter} ${styles.first}`} data-chapter>
-          <div className={styles.words} ref={opening}>
+          <div className={styles.words}>
             <h1>
               <span className={styles.line}><span>Build it.</span></span>{" "}
               <span className={styles.line}><span>Own it.</span></span>{" "}

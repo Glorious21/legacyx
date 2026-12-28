@@ -16,7 +16,7 @@ export type StageOptions = {
   /** The tall section whose scroll position drives the cards. */
   story: HTMLElement;
   /** Bottom edge of the opening text, in pixels. On phones the deck sits under it. */
-  textBottom: () => number;
+  textBottom: (chapter: number) => number;
   /** Called on every frame with the chapter, from 0 to 3. Fractions are between chapters. */
   onChapter: (at: number) => void;
   /** Called when another fund comes to the front. */
@@ -221,7 +221,7 @@ export async function createStage({ canvas, story, textBottom, onChapter, onFron
   scene.add(guilloche);
 
   // ---------- Where each card goes ----------
-  let width = 1, height = 1, wide = 1, phone = false, deckTop = 0;
+  let width = 1, height = 1, wide = 1, phone = false, deckTop = 0, ownTop = 0;
   let ratio = Math.min(devicePixelRatio, 1.75);
   let at = 0, spin = 0;
   /** Front to back. It opens with a shuffle that ends on Ada. */
@@ -232,8 +232,10 @@ export async function createStage({ canvas, story, textBottom, onChapter, onFron
   const pose = (chapter: number, i: number, slot: number): Pose => {
     if (chapter === 0) {
       if (phone) {
-        const s = Math.min((wide * 0.8) / CARD_W, (deckTop + 4.05) / (CARD_H * 1.62 + 0.35));
-        return { x: slot * 0.05, y: -4 + CARD_H * s * 0.56 + slot * CARD_H * s * 0.3, z: -slot * 0.7, rx: -10, ry: -9, rz: 2 - slot * 1.2, s };
+        // The back card is the highest, and being further away moves it up the screen. The whole deck fits under the buttons.
+        const far = (camera.position.z + 2.1) / camera.position.z;
+        const s = Math.min((wide * 0.8) / CARD_W, ((deckTop - 0.3) * far + 4) / (CARD_H * 1.82));
+        return { x: slot * 0.05, y: -4 + CARD_H * s * 0.56 + slot * CARD_H * s * 0.25, z: -slot * 0.7, rx: -10, ry: -9, rz: 2 - slot * 1.2, s };
       }
       return { x: wide * 0.205 + slot * 0.62, y: -1.25 + slot * 0.98, z: 1.2 - slot * 1.55, rx: -14, ry: -27, rz: 5.5, s: Math.min(1.62, wide * 0.098) };
     }
@@ -245,14 +247,14 @@ export async function createStage({ canvas, story, textBottom, onChapter, onFron
         z: 0, rx: -6, ry: phone ? 0 : -10, rz: 0, s,
       };
     }
-    const x = phone ? 0 : wide * 0.225, y = phone ? -1.9 : 0.1;
-    const s = phone ? Math.min((wide * 0.78) / CARD_W, 1.35) : Math.min(1.95, wide * 0.117);
+    const s = phone ? Math.min((wide * 0.78) / CARD_W, 1.35, (ownTop + 3.2) / (CARD_H * 1.1)) : Math.min(1.95, wide * 0.117);
+    const x = phone ? 0 : wide * 0.225, y = phone ? Math.min(-1.9, ownTop - 1.15 - CARD_H * s * 0.5) : 0.1;
     if (i === ADA) {
       return chapter === 2 ? { x, y, z: 1.5, rx: -10, ry: -24 + spin, rz: 4, s } : { x, y, z: 1.5, rx: -7, ry: -198, rz: -4, s };
     }
     const k = [0, 1, 0, 2][i]!;
     return chapter === 2
-      ? { x: x + (k - 1) * 0.75 + 0.5, y: y + 0.5 + k * 0.35, z: -2.4 - k * 0.9, rx: -10, ry: -24, rz: 9 - k * 8, s: s * 0.9 }
+      ? { x: x + (k - 1) * 0.75 + 0.5, y: y + (phone ? 0.35 + k * 0.2 : 0.5 + k * 0.35), z: -2.4 - k * 0.9, rx: -10, ry: -24, rz: 9 - k * 8, s: s * 0.9 }
       : { x: x + (k - 1) * 2.5, y: -9 - k, z: -3, rx: -40, ry: -30, rz: (k - 1) * 30, s: s * 0.9 };
   };
 
@@ -265,7 +267,8 @@ export async function createStage({ canvas, story, textBottom, onChapter, onFron
     camera.aspect = width / height;
     camera.updateProjectionMatrix();
     wide = (VIEW * width) / height;
-    deckTop = phone ? VIEW / 2 - (textBottom() / height) * VIEW : 0;
+    deckTop = phone ? VIEW / 2 - (textBottom(0) / height) * VIEW : 0;
+    ownTop = phone ? VIEW / 2 - (textBottom(2) / height) * VIEW : 0;
     line.opacity = phone ? 0.05 : 0.085;
     guilloche.position.x = phone ? 0 : wide * 0.3;
     guilloche.position.y = phone ? -5.2 : 0;
@@ -376,7 +379,7 @@ export async function createStage({ canvas, story, textBottom, onChapter, onFron
           // Up and over the deck, then down behind it, so it never cuts through another card.
           const back = pose(0, i, 3), rising = left > 270;
           goal.x = back.x - 0.7 * back.s;
-          goal.y = back.y + CARD_H * back.s * (phone ? 0.34 : 0.52);
+          goal.y = back.y + CARD_H * back.s * (phone ? 0.1 : 0.52);
           goal.z = rising ? pose(0, i, 0).z + 0.7 : back.z - 0.5;
           goal.rz += rising ? 9 : 4;
           goal.rx -= rising ? 12 : 0;
