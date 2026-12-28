@@ -47,6 +47,7 @@ export default function HeirPage() {
     const { hash } = await claim(session, plan, balance);
     saveClaim(plan, hash);
     setReceived(balance);
+    window.scrollTo(0, 0);
     setOutcome({ text: "The money is in your account.", hash });
     await refresh();
   });

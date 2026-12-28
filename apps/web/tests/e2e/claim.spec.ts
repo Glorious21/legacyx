@@ -33,7 +33,7 @@ test("with a lawyer: the heir receives the money without paying a fee", async ({
   await picture(heir, "heir-waiting");
 
   await button(heir, /^Receive 1\.00/).click();
-  await expect(heir.getByRole("heading", { name: /You received 1\.00/ })).toBeVisible();
+  await expect(heir.getByRole("heading", { name: /You received 1\.00/ })).toBeInViewport();
   await done(heir, "The money is in your account.");
   await picture(heir, "heir-received");
 
