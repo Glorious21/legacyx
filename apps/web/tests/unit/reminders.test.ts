@@ -1,4 +1,5 @@
 import { createHash, generateKeyPairSync, sign } from "node:crypto";
+import { Address, Operation, nativeToScVal, xdr } from "@stellar/stellar-sdk";
 import { beforeEach, describe, expect, it } from "vitest";
 import type { Status } from "@/lib/chain";
 import { POLICY } from "@/lib/config";
@@ -7,7 +8,7 @@ import { reminderChallenge } from "@/lib/reminder-types";
 import type { Mail } from "@/lib/server/mail";
 import type { ReminderRow } from "@/lib/server/reminder-store";
 import {
-  checkEveryPlan, confirmReminders, register, reminderState, stopReminders, urgency, type Services,
+  alertClaim, checkEveryPlan, claimStartedBy, confirmReminders, register, reminderState, stopReminders, urgency, type Services,
 } from "@/lib/server/reminders";
 
 const ORIGIN = "https://legacyx.lifestyle";
@@ -60,6 +61,7 @@ beforeEach(() => {
     linkSecret: "test",
     origin: ORIGIN,
     now: () => (START + days * DAY) * 1000,
+    sleep: async () => {},
   };
 });
 
@@ -119,6 +121,41 @@ describe("setting up reminders", () => {
     await checkEveryPlan(on);
     await stopReminders(on, linkIn(mails[0]));
     expect(rows.size).toBe(0);
+  });
+});
+
+describe("a claim alert", () => {
+  const claimed = () => planStatus({ claimStartedAt: START + 101 * DAY, transferFrom: START + 131 * DAY });
+
+  it("goes out at once, waits for a slow read, and isn't repeated by the daily check", async () => {
+    await turnOn();
+    days = 101;
+    let reads = 0;
+    status = () => (++reads < 3 ? planStatus() : claimed());
+    await alertClaim(on, plan);
+    expect(mails.map((mail) => mail.subject)).toEqual(["Someone started a claim on your LegacyX plan"]);
+    expect((await checkEveryPlan(on)).sent).toBe(0);
+  });
+
+  it("stays silent for an owner who never confirmed", async () => {
+    await register(on, registration("ada@example.com"));
+    mails.length = 0;
+    status = claimed;
+    await alertClaim(on, plan);
+    expect(mails).toHaveLength(0);
+  });
+
+  it("is only for calls that start a claim", () => {
+    const call = (method: string, contract = POLICY) => {
+      const op = Operation.invokeContractFunction({
+        contract, function: method, args: [new Address(POLICY).toScVal(), nativeToScVal(3, { type: "u32" })],
+      });
+      if (op.body.type !== "invokeHostFunction") throw new Error("unexpected");
+      return (op.body.invokeHostFunctionOp.hostFunction as xdr.HostFunction).toXdr("base64");
+    };
+    expect(claimStartedBy(call("start_claim"))).toEqual({ account: POLICY, ruleId: 3 });
+    expect(claimStartedBy(call("check_in"))).toBeNull();
+    expect(claimStartedBy(call("start_claim", "CBIELTK6YBZJU5UP2WWQEUCYKLPU6AUNZ2BQ4WWFEIE3USCIHMXQDAMA"))).toBeNull();
   });
 });
 

@@ -77,7 +77,7 @@ export function Reminders({ session, plan }: Props) {
           </Button>
         )}
       </div>
-      {state === "on" && <p className="hint">We check once a day. Every email has a link to stop them.</p>}
+      {state === "on" && <p className="hint">We check once a day, and email you straight away if a claim starts in LegacyX. Every email has a link to stop them.</p>}
     </section>
   );
 }
