@@ -1,24 +1,20 @@
-import { Hero } from "@/components/home/Hero";
-import { HowItWorks } from "@/components/home/HowItWorks";
-import { LostPhone, MoreThanOne } from "@/components/home/Questions";
-import { BuiltOnStellar, Closing, Pillars, Proof, WhoCanDoWhat } from "@/components/home/Trust";
-import { RevealOnScroll } from "@/components/home/RevealOnScroll";
+import { GoQuiet } from "@/components/home/GoQuiet";
+import { BuiltOnStellar, Closing, Questions, WhoCanDoWhat } from "@/components/home/Sections";
+import { Story } from "@/components/home/Story";
 import { TryIt } from "@/components/home/TryIt";
 
 export default function Home() {
   return (
     <>
-      <Hero />
-      <Proof />
-      <Pillars />
-      <HowItWorks />
-      <TryIt />
-      <MoreThanOne />
-      <WhoCanDoWhat />
-      <LostPhone />
-      <BuiltOnStellar />
-      <Closing />
-      <RevealOnScroll />
+      <Story />
+      <div className="after-story">
+        <GoQuiet />
+        <WhoCanDoWhat />
+        <TryIt />
+        <Questions />
+        <BuiltOnStellar />
+        <Closing />
+      </div>
     </>
   );
 }

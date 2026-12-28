@@ -107,7 +107,7 @@ export function Dashboard({ session, plan, draft, started, onDraft, onRemoved, s
         <p className="chip">{CHIP[stage]}</p>
         <h1>{title}</h1>
         <p>{text}</p>
-        <button type="button" className={stage === "active" ? "button lamp big" : "button lamp big urgent"} disabled={busy !== null} aria-busy={busy === "check-in"}
+        <button type="button" className={stage === "active" ? "button primary big" : "button primary big urgent"} disabled={busy !== null} aria-busy={busy === "check-in"}
           onClick={() => act("check-in", "Checked in. The clock starts again from now.", () => checkIn(session, plan))}>
           {busy === "check-in" ? "Checking in…" : "I’m still here"}
         </button>
@@ -115,61 +115,59 @@ export function Dashboard({ session, plan, draft, started, onDraft, onRemoved, s
       </section>
       <ErrorNote>{error ?? loadError}</ErrorNote>
       <OutcomeNote outcome={outcome} />
-      <div className="columns">
-        <Money session={session} balance={balance} shortcuts={shortcuts}
-          onChanged={() => { void refresh(); onChanged(); }} />
-        <section className="block">
-          <h2>Your people</h2>
-          <div className="person">
-            <span className="avatar" aria-hidden="true">{initial(draft.heir?.name)}</span>
-            <div className="person-text">
-              <h3>{draft.heir?.name ?? "Your beneficiary"}</h3>
-              <p className="role">Beneficiary · receives this fund</p>
-            </div>
+      <Money session={session} balance={balance} shortcuts={shortcuts}
+        onChanged={() => { void refresh(); onChanged(); }} />
+      <section className="block">
+        <h2>Your people</h2>
+        <div className="person">
+          <span className="avatar" aria-hidden="true">{initial(draft.heir?.name)}</span>
+          <div className="person-text">
+            <h3>{draft.heir?.name ?? "Your beneficiary"}</h3>
+            <p className="role">Beneficiary · receives this fund</p>
           </div>
-          <ShareLink label="Their page. Ask them to save it" url={link("heir")} />
-          <div className={status.attester ? "person" : "person empty"}>
-            <span className="avatar" aria-hidden="true">{status.attester ? initial(lawyerName) : "+"}</span>
-            <div className="person-text">
-              <h3>{status.attester ? lawyerName ?? "Your lawyer" : "No lawyer"}</h3>
-              <p className="role">{status.attester ? `Lawyer · account ${shortAddress(status.attester)}` : "Optional. Confirms before a claim can start"}</p>
-            </div>
+        </div>
+        <ShareLink label="Their page. Ask them to save it" url={link("heir")} />
+        <div className={status.attester ? "person" : "person empty"}>
+          <span className="avatar" aria-hidden="true">{status.attester ? initial(lawyerName) : "+"}</span>
+          <div className="person-text">
+            <h3>{status.attester ? lawyerName ?? "Your lawyer" : "No lawyer"}</h3>
+            <p className="role">{status.attester ? `Lawyer · account ${shortAddress(status.attester)}` : "Optional. Confirms before a claim can start"}</p>
           </div>
-          {status.attester && <ShareLink label="Their page" url={link("lawyer")} />}
-          {changingLawyer ? (
-            <>
-              <InvitePerson role="lawyer" invited={draft.lawyer} onChange={(lawyer) => onDraft({ lawyer })}
-                check={(person) => personProblem("lawyer", person, {
-                  ownerKey: session.keyData, heirAccount: draft.heir?.confirmed?.account, heirKey: status.heirKey,
-                })} />
-              <div className="row">
-                {nextLawyer && (
-                  <Button onClick={saveLawyer} disabled={busy !== null} working={busy === "lawyer" && "Adding…"}>Add this lawyer</Button>
-                )}
-                <Button kind="plain" disabled={busy !== null}
-                  onClick={() => { onDraft({ lawyer: previousLawyer }); setChangingLawyer(false); }}>
-                  Never mind
-                </Button>
-              </div>
-            </>
-          ) : (
+        </div>
+        {status.attester && <ShareLink label="Their page" url={link("lawyer")} />}
+        {changingLawyer ? (
+          <>
+            <InvitePerson role="lawyer" invited={draft.lawyer} onChange={(lawyer) => onDraft({ lawyer })}
+              check={(person) => personProblem("lawyer", person, {
+                ownerKey: session.keyData, heirAccount: draft.heir?.confirmed?.account, heirKey: status.heirKey,
+              })} />
             <div className="row">
-              <Button kind="plain" onClick={() => {
-                setPreviousLawyer(draft.lawyer);
-                onDraft({ lawyer: undefined });
-                setChangingLawyer(true);
-              }}>
-                {status.attester ? "Change lawyer" : "Add a lawyer"}
-              </Button>
-              {status.attester && (
-                <Button kind="plain" onClick={dropLawyer} disabled={busy !== null} working={busy === "lawyer" && "Removing…"}>
-                  Remove lawyer
-                </Button>
+              {nextLawyer && (
+                <Button onClick={saveLawyer} disabled={busy !== null} working={busy === "lawyer" && "Adding…"}>Add this lawyer</Button>
               )}
+              <Button kind="plain" disabled={busy !== null}
+                onClick={() => { onDraft({ lawyer: previousLawyer }); setChangingLawyer(false); }}>
+                Never mind
+              </Button>
             </div>
-          )}
-        </section>
-      </div>
+          </>
+        ) : (
+          <div className="row">
+            <Button kind="plain" onClick={() => {
+              setPreviousLawyer(draft.lawyer);
+              onDraft({ lawyer: undefined });
+              setChangingLawyer(true);
+            }}>
+              {status.attester ? "Change lawyer" : "Add a lawyer"}
+            </Button>
+            {status.attester && (
+              <Button kind="plain" onClick={dropLawyer} disabled={busy !== null} working={busy === "lawyer" && "Removing…"}>
+                Remove lawyer
+              </Button>
+            )}
+          </div>
+        )}
+      </section>
       <Reminders session={session} plan={plan} />
       <LetterEditor session={session} plan={plan} />
       <section className="block danger-zone">

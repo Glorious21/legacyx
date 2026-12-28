@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { EMPTY_BUDGET, parseShare, splitIncome } from "@/lib/budget";
+import { addPlanned, dropPlanned, EMPTY_BUDGET, madePlanned, parseShare, plannedKey, splitIncome, stepShare } from "@/lib/budget";
 import { TOKEN_DECIMALS } from "@/lib/config";
 
 const unit = 10n ** BigInt(TOKEN_DECIMALS);
@@ -33,5 +33,24 @@ describe("the budget planner", () => {
 
   it("ignores shares of funds that aren't listed", () => {
     expect(splitIncome({ ...EMPTY_BUDGET, income: "10", shares: { gone: "90", a: "50" } }, ["a"])).toMatchObject({ leftShare: 50, problem: null });
+  });
+
+  it("carries a chosen fund's share over to its account once it's made", () => {
+    const chosen = addPlanned(addPlanned(EMPTY_BUDGET, "Rent"), "Food");
+    const shared = { ...chosen, shares: { [plannedKey("Rent")]: "40", [plannedKey("Food")]: "10" } };
+    const made = madePlanned(shared, "Rent", "CRENT");
+    expect(made).toMatchObject({ planned: ["Food"], shares: { CRENT: "40", [plannedKey("Food")]: "10" } });
+    expect(made.shares).not.toHaveProperty([plannedKey("Rent")]);
+  });
+
+  it("won't choose the same name twice, and forgets the share of a dropped fund", () => {
+    const chosen = addPlanned(EMPTY_BUDGET, "Rent");
+    expect(addPlanned(chosen, " rent ").planned).toEqual(["Rent"]);
+    expect(dropPlanned({ ...chosen, shares: { [plannedKey("Rent")]: "40" } }, "Rent")).toEqual(EMPTY_BUDGET);
+  });
+
+  it("steps a share by fives and stays within 0 to 100", () => {
+    expect([stepShare("", 1), stepShare("42", 1), stepShare("42", -1), stepShare("0", -1), stepShare("100", 1)])
+      .toEqual(["5", "45", "40", "0", "100"]);
   });
 });

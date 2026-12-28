@@ -1,11 +1,13 @@
 "use client";
-import { useState } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { post } from "@/lib/api";
 import { MAX_POT } from "@/lib/encoding";
 import { amount, dateTime } from "@/lib/format";
 import type { Session } from "@/lib/passkey";
 import type { Pot } from "@/lib/pots";
 import { stageOf } from "@/lib/stage";
+import { FundCard } from "./cards/FundCard";
+import type { Metal } from "./cards/funds";
 import { useAction, useNow } from "./hooks";
 import { Button, ErrorNote } from "./ui";
 
@@ -20,29 +22,49 @@ function potState({ status }: Pot, now: number): { text: string; late: boolean }
   return { text: status.claimStartedAt === null ? "You missed a check-in" : "Someone started a claim", late: true };
 }
 
+/** A fund turns gold once someone's name is on it. The rest take turns with the plain metals. */
+const PLAIN: Metal[] = ["graphite", "steel", "silver"];
+export const plainMetal = (index: number): Metal => PLAIN[index % PLAIN.length]!;
+export const metalOf = ({ status, index }: Pot): Metal => (status ? "gold" : plainMetal(index));
+
 type ListProps = { pots: Pot[]; names: PotNames; selected: string; onSelect: (account: string) => void };
 
-/** Each pot has its own clock, so every one's state shows whichever pot is open. */
+/**
+ * Every fund as a card in one deck. The open one is in front, and each card keeps its name, money
+ * and clock in view, because a check-in on one fund doesn't cover the others.
+ */
 export function PotList({ pots, names, selected, onSelect }: ListProps) {
   const now = useNow();
+  /** Only a card somebody just picked is drawn from the deck, not the one that's there on arrival. */
+  const [picked, setPicked] = useState("");
+  const previous = useRef(selected);
+  useEffect(() => {
+    if (previous.current !== selected) setPicked(selected);
+    previous.current = selected;
+  }, [selected]);
+
+  const total = pots.reduce((sum, pot) => sum + pot.balance, 0n);
+  const behind = pots.filter((pot) => pot.account !== selected);
   return (
-    <nav className="pots" aria-label="Your funds">
-      <ul>
+    <nav className="wallet" aria-label="Your funds">
+      <p className="total"><span>{pots.length > 1 ? `In all ${pots.length} funds` : "In your fund"}</span> <strong>{amount(total)}</strong></p>
+      <ul style={{ "--behind": behind.length } as CSSProperties}>
         {pots.map((pot) => {
           const { text, late } = potState(pot, now);
+          const open = pot.account === selected;
+          const slot = open ? behind.length : behind.indexOf(pot);
           return (
-            <li key={pot.account}>
-              <button type="button" className={late ? "pot late" : "pot"} aria-current={pot.account === selected}
-                onClick={() => onSelect(pot.account)}>
-                <strong>{potName(names, pot)}</strong>
-                <span>{amount(pot.balance)}</span>
-                <span>{text}</span>
+            <li key={pot.account} data-picked={picked === pot.account || undefined} style={{ "--slot": slot } as CSSProperties}>
+              <button type="button" aria-current={open} onClick={() => onSelect(pot.account)}>
+                <FundCard metal={metalOf(pot)} name={potName(names, pot)} amount={amount(pot.balance)}>
+                  <span className={late ? "clock late" : "clock"}>{text}</span>
+                </FundCard>
               </button>
             </li>
           );
         })}
       </ul>
-      <p className="hint">Check in to each fund separately. One check-in doesn’t cover the others.</p>
+      {pots.length > 1 && <p className="hint">Check in to each fund separately. One check-in doesn’t cover the others.</p>}
     </nav>
   );
 }
@@ -65,7 +87,7 @@ export function NewPot({ session, count, onMade }: NewProps) {
   return (
     <section className="block">
       <h2>Make another fund</h2>
-      <p>Split your salary or income into a budget, with a fund for each part of it. Each fund has its own money, beneficiary and check-in, and opens with the same passkey.</p>
+      <p>Give each part of your money its own fund. Every fund has its own balance, beneficiary and check-in, and opens with the same passkey.</p>
       <label className="field">
         Name this fund
         <input value={name} maxLength={40} autoComplete="off" onChange={(event) => setName(event.target.value)} />

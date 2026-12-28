@@ -7,9 +7,37 @@ export type Budget = {
   shares: Record<string, string>;
   /** The transaction that moved each fund's part, so a reload can't lead to moving it twice. */
   moved: Record<string, { hash: string; amount: string }>;
+  /** Names of funds chosen but not made yet. Their shares are kept under `plannedKey`. */
+  planned: string[];
 };
 
-export const EMPTY_BUDGET: Budget = { income: "", shares: {}, moved: {} };
+export const EMPTY_BUDGET: Budget = { income: "", shares: {}, moved: {}, planned: [] };
+
+/** Can't clash with a fund's account, which is a Stellar address. */
+export const plannedKey = (name: string): string => `new:${name}`;
+export const sameName = (a: string, b: string): boolean => a.trim().toLowerCase() === b.trim().toLowerCase();
+
+export const addPlanned = (budget: Budget, name: string): Budget =>
+  budget.planned.some((other) => sameName(other, name)) ? budget : { ...budget, planned: [...budget.planned, name] };
+
+export function dropPlanned(budget: Budget, name: string): Budget {
+  const { [plannedKey(name)]: _, ...shares } = budget.shares;
+  return { ...budget, shares, planned: budget.planned.filter((other) => other !== name) };
+}
+
+/** The fund now exists, so its share moves over to the real account. */
+export function madePlanned(budget: Budget, name: string, account: string): Budget {
+  const share = budget.shares[plannedKey(name)] ?? "";
+  const next = dropPlanned(budget, name);
+  return { ...next, shares: { ...next.shares, [account]: share } };
+}
+
+/** Up or down to the next multiple of 5, within 0 to 100. */
+export function stepShare(text: string, direction: 1 | -1): string {
+  const share = parseShare(text) ?? 0;
+  const next = direction > 0 ? Math.floor(share / 5) * 5 + 5 : Math.ceil(share / 5) * 5 - 5;
+  return String(Math.min(100, Math.max(0, next)));
+}
 
 /** A whole percentage from 0 to 100. Empty counts as 0, and anything else is null. */
 export function parseShare(text: string): number | null {

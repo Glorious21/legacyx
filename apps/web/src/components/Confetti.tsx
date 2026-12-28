@@ -1,7 +1,7 @@
 import type { CSSProperties } from "react";
 import styles from "./Confetti.module.css";
 
-const COLOURS = ["var(--lamp)", "#fff", "var(--indigo-soft)", "#9fe0bf"];
+const COLOURS = ["#e6cd9f", "#eceef1", "#c9a56b", "#69727e"];
 
 /** A short, decorative burst over its parent. Fixed positions, so the server and browser agree. */
 export function Confetti({ pieces = 28 }: { pieces?: number }) {

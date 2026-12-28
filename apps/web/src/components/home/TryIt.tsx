@@ -13,17 +13,17 @@ export function TryIt() {
     );
   }
   return (
-    <section className="band try">
-      <div className="try-card">
-        <h2>See a whole claim in about three minutes</h2>
-        <p>Everything runs on test money, so you can play both people.</p>
-        <ol className="try-steps">
-          <li><strong>Open an account.</strong> Use your fingerprint, then add test money.</li>
+    <section className="band split">
+      <h2>See a whole claim in three minutes</h2>
+      <div className="try">
+        <p>Use test money and play both people.</p>
+        <ol className="steps">
+          <li><strong>Open an account</strong> with your fingerprint, then add test money.</li>
           <li><strong>Invite your beneficiary.</strong> Open the link on a second phone, or in another browser.</li>
-          <li><strong>Tick demo timing.</strong> A claim can start after one minute without a check-in.</li>
-          <li><strong>Watch it happen.</strong> Your beneficiary starts a claim and, a minute later, receives the money.</li>
+          <li><strong>Tick demo timing,</strong> so a claim can start after one minute without a check-in.</li>
+          <li><strong>Start a claim</strong> as your beneficiary. A minute later, receive the money.</li>
         </ol>
-        <Link href="/plan" className="button lamp">Try it now</Link>
+        <Link href="/plan" className="button plain">Try it now</Link>
       </div>
     </section>
   );
