@@ -111,7 +111,7 @@ starts the app. Open http://localhost:3000 on the same computer, because passkey
 
 **See a whole claim in about three minutes:**
 
-1. Press **Make a plan**, save a passkey and add test money.
+1. Press **Open my plan**, then **Create my account**. Save a passkey and add test money.
 2. Make an invite link for the beneficiary and open it in another browser. Save a passkey there too.
 3. Compare the codes, tick **Demo timing** and start the plan.
 4. Wait a minute without checking in, then start the claim from the beneficiary's page. A minute later they
@@ -185,9 +185,10 @@ More from the live site, all with testnet USDC on 28 December:
 | A beneficiary receives 1 USDC, which opens a letter | [`481fbda3`](https://stellar.expert/explorer/testnet/tx/481fbda3f983bfc36340848179f82c497143a3a99e2882780c1a243b5961487e) |
 | A beneficiary empties one of two funds, and the other keeps its money | [`4a85b245`](https://stellar.expert/explorer/testnet/tx/4a85b245ef6b1b7181573861110e624e294f6a56820934462a9094aa9b2eaa1b) |
 | The budget planner moves 40% of an income into a Rent fund | [`37c742de`](https://stellar.expert/explorer/testnet/tx/37c742dea1fa90f44a12c0a285bac751fcc8927a7cac789e1e89605659193fe9) |
+| A beneficiary receives 0.20 USDC from a fund made in the budget planner | [`ac1b5c67`](https://stellar.expert/explorer/testnet/tx/ac1b5c67bd60dd8a3e1a18a2fdeb46b59390dfa94bd84811961a88737e6b7c27) |
 | A backup passkey checks in by itself | [`ab4d9908`](https://stellar.expert/explorer/testnet/tx/ab4d9908c327bb59fd1beeaa8b456e6d40855df0e969d4d4d7bffcad6071529a) |
 
-A [separate script](docs/evidence/testnet-claim.json) records six actions the contract refused, such as an
+A [separate script](docs/evidence/testnet-claim.json) records six actions the contract refused, such as a
 beneficiary transferring too early. All the recorded runs are in [`docs/evidence`](docs/evidence) and
 [status](docs/STATUS.md).
 
@@ -209,7 +210,7 @@ Windows. A different Rust version or system may produce a different file.
 | Part | State | How it was tested |
 |---|---|---|
 | Policy contract | On testnet | 35 contract tests and a scripted testnet run |
-| Web app | Live at [legacyx.lifestyle](https://legacyx.lifestyle) | 155 unit tests and 19 browser tests. On this version 18 passed on a local build. The letter test needs a database, and last passed on the live site with the version before this |
+| Web app | Live at [legacyx.lifestyle](https://legacyx.lifestyle) | 155 unit tests and 19 browser tests. All 19 passed on 28 December: 18 on a local build, and the letter test, which needs a database, on the live site. After a later fix to the phone layout, five were run again and passed |
 | Passkeys | Working | Chromium's virtual passkey device, and by hand on a phone |
 | Budget planner, funds, letters and backup passkeys | Working | Browser tests on the live site. Not tried on real devices yet |
 | Email reminders | Working | A real reminder arrived after a check started by hand. The daily check hasn't been seen running by itself |
@@ -232,6 +233,7 @@ deletes every plan. The full list is in the [threat model](docs/THREAT_MODEL.md#
 | [`apps/web`](apps/web) | The Next.js app and its server: relayer, invites, letters and reminders |
 | [`services/supabase`](services/supabase) | The database tables |
 | [`e2e`](e2e) | The scripted testnet run. It expects local tools and keys, and has only been run on Windows |
+| [`video`](video) | The source of the demo film, which is recorded from the live site |
 | [`docs`](docs) | [Threat model](docs/THREAT_MODEL.md), [decisions](docs/DECISIONS.md), [status](docs/STATUS.md) and evidence |
 
 Read these first: [`lib.rs`](contracts/inheritance-policy/src/lib.rs), [`chain.ts`](apps/web/src/lib/chain.ts),
@@ -242,8 +244,9 @@ Read these first: [`lib.rs`](contracts/inheritance-policy/src/lib.rs), [`chain.t
 
 The smart account and WebAuthn verifier come from
 [OpenZeppelin Stellar Contracts](https://github.com/OpenZeppelin/stellar-contracts). We also use
-`soroban-sdk` and `@stellar/stellar-sdk`. The web app uses Next.js and React. The typefaces are
-Atkinson Hyperlegible Next and Instrument Serif.
+`soroban-sdk` and `@stellar/stellar-sdk`. The web app uses Next.js, React and
+three.js, which draws the metal cards. The typefaces are Manrope and Marcellus. The film has
+[its own list](video/README.md#not-ours).
 
 ## Licence
 
