@@ -28,6 +28,8 @@ type Props = {
   onChanged: () => void;
 };
 
+const initial = (name?: string) => name?.trim().charAt(0).toUpperCase() || "?";
+
 function headline(stage: Stage, status: Status, now: number): { title: string; text: string } {
   switch (stage) {
     case "active":
@@ -95,7 +97,7 @@ export function Dashboard({ session, plan, draft, started, onDraft, onRemoved, s
       <section className={`state ${stage}`} data-testid="stage" data-stage={stage}>
         <h1>{title}</h1>
         <p>{text}</p>
-        <button type="button" className="button lamp big" disabled={busy !== null} aria-busy={busy === "check-in"}
+        <button type="button" className={stage === "active" ? "button lamp big" : "button lamp big urgent"} disabled={busy !== null} aria-busy={busy === "check-in"}
           onClick={() => act("check-in", "Checked in. The clock starts again from now.", () => checkIn(session, plan))}>
           {busy === "check-in" ? "Checking in…" : "I’m still here"}
         </button>
@@ -108,15 +110,22 @@ export function Dashboard({ session, plan, draft, started, onDraft, onRemoved, s
           onChanged={() => { void refresh(); onChanged(); }} />
         <section className="block">
           <h2>Your people</h2>
-          <h3>{draft.heir?.name ?? "Your heir"}</h3>
+          <div className="person">
+            <span className="avatar" aria-hidden="true">{initial(draft.heir?.name)}</span>
+            <div className="person-text">
+              <h3>{draft.heir?.name ?? "Your heir"}</h3>
+              <p className="role">Heir · receives this pot</p>
+            </div>
+          </div>
           <ShareLink label="Their page. Ask them to save it" url={link("heir")} />
-          <h3>{status.attester ? lawyerName ?? "Your lawyer" : "No lawyer"}</h3>
-          {status.attester && (
-            <>
-              <p className="hint">Account {shortAddress(status.attester)}</p>
-              <ShareLink label="Their page" url={link("lawyer")} />
-            </>
-          )}
+          <div className={status.attester ? "person" : "person empty"}>
+            <span className="avatar" aria-hidden="true">{status.attester ? initial(lawyerName) : "+"}</span>
+            <div className="person-text">
+              <h3>{status.attester ? lawyerName ?? "Your lawyer" : "No lawyer"}</h3>
+              <p className="role">{status.attester ? `Lawyer · account ${shortAddress(status.attester)}` : "Optional. Confirms before a claim can start"}</p>
+            </div>
+          </div>
+          {status.attester && <ShareLink label="Their page" url={link("lawyer")} />}
           {changingLawyer ? (
             <>
               <InvitePerson role="lawyer" invited={draft.lawyer} onChange={(lawyer) => onDraft({ lawyer })}
@@ -153,7 +162,7 @@ export function Dashboard({ session, plan, draft, started, onDraft, onRemoved, s
       </div>
       <Reminders session={session} plan={plan} />
       <LetterEditor session={session} plan={plan} />
-      <section className="block">
+      <section className="block danger-zone">
         <h2>Change heir or stop the plan</h2>
         <p>To choose a different heir or new timing, stop this plan and make another. Your money stays in your account.</p>
         {confirmRemove ? (
