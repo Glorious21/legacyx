@@ -30,6 +30,15 @@ type Props = {
 
 const initial = (name?: string) => name?.trim().charAt(0).toUpperCase() || "?";
 
+/** A short label for the chip above the headline. */
+const CHIP: Record<Stage, string> = {
+  active: "All good",
+  "needs-lawyer": "Action needed",
+  ready: "Action needed",
+  waiting: "Claim open",
+  open: "Claim open",
+};
+
 function headline(stage: Stage, status: Status, now: number): { title: string; text: string } {
   switch (stage) {
     case "active":
@@ -95,6 +104,7 @@ export function Dashboard({ session, plan, draft, started, onDraft, onRemoved, s
   return (
     <>
       <section className={`state ${stage}`} data-testid="stage" data-stage={stage}>
+        <p className="chip">{CHIP[stage]}</p>
         <h1>{title}</h1>
         <p>{text}</p>
         <button type="button" className={stage === "active" ? "button lamp big" : "button lamp big urgent"} disabled={busy !== null} aria-busy={busy === "check-in"}

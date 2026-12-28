@@ -41,7 +41,7 @@ export function Money({ session, balance, shortcuts, onChanged, forHeir = false 
   return (
     <section className="block">
       <h2>Your money</h2>
-      <p className="balance" data-testid="balance">{balance === null ? "Checking…" : amount(balance)}</p>
+      <p className="balance" data-testid="balance">{balance === null ? "Checking…" : <Amount text={amount(balance)} />}</p>
       <ErrorNote>{error}</ErrorNote>
       <OutcomeNote outcome={outcome} />
       {!forHeir && (
@@ -75,4 +75,10 @@ export function Money({ session, balance, shortcuts, onChanged, forHeir = false 
       </details>
     </section>
   );
+}
+
+/** "1.00 test XLM": the number large, the unit quieter. */
+function Amount({ text }: { text: string }) {
+  const [number, ...unit] = text.split(" ");
+  return <>{number} <span className="balance-unit">{unit.join(" ")}</span></>;
 }

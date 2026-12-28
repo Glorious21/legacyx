@@ -293,6 +293,27 @@ a.button.lamp:hover::after { translate: 0.2rem 0; }
 .progress dd { font-weight: 700; }
 @media (min-width: 40rem) { .progress-body > :first-child { margin-inline: 0; } }
 
+/* Dashboard details: the stage chip, tile values, the balance unit */
+.state > .chip {
+  display: inline-flex; align-items: center; gap: 0.5rem; padding: 0.35rem 0.8rem 0.35rem 0.65rem;
+  border-radius: var(--radius-pill); border: 1px solid var(--border-strong); background: var(--surface);
+  font-size: 0.8125rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--text);
+}
+.state > .chip::before { content: ""; width: 0.5rem; height: 0.5rem; border-radius: 50%; background: var(--green); box-shadow: 0 0 0.6rem var(--green); }
+.state:not(.active) > .chip { border-color: color-mix(in srgb, var(--gold) 50%, transparent); color: var(--gold-light); }
+.state:not(.active) > .chip::before { background: var(--gold); box-shadow: 0 0 0.6rem var(--gold); animation: blink 1.6s ease-in-out infinite; }
+.state.waiting > .chip, .state.open > .chip { border-color: color-mix(in srgb, var(--red) 50%, transparent); color: var(--red); }
+.state.waiting > .chip::before, .state.open > .chip::before { background: var(--red); box-shadow: 0 0 0.6rem var(--red); }
+@keyframes blink { 50% { opacity: 0.35; } }
+.progress dl div { position: relative; overflow: hidden; transition: border-color 0.2s; }
+.progress dl div::before { content: ""; position: absolute; inset: 0 auto 0 0; width: 2px; background: linear-gradient(var(--gold), transparent); opacity: 0.7; }
+.progress dl div:hover { border-color: var(--border-strong); }
+.progress dt { text-transform: uppercase; font-size: 0.75rem; letter-spacing: 0.08em; color: var(--faint); font-weight: 700; }
+.progress dd { font-family: var(--font-serif); font-weight: 400; font-size: 1.375rem; line-height: 1.2; color: var(--text); }
+.balance-unit { font-family: var(--font-body); font-size: 0.35em; letter-spacing: 0.02em; color: var(--muted); vertical-align: 0.35em; }
+.page-end { width: 100%; display: flex; justify-content: center; padding-top: 1rem; border-top: 1px solid var(--border); }
+@media (prefers-reduced-motion: reduce) { .state > .chip::before { animation: none; } }
+
 /* Stage track: where a plan stands, one dot per step, joined by a line */
 .track { list-style: none; margin: 0; padding: 0; width: 100%; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }
 .track li { position: relative; display: grid; justify-items: center; align-content: start; gap: 0.6rem; text-align: center; font-size: 0.8125rem; line-height: 1.25; color: var(--faint); padding: 0 0.15rem; }
@@ -326,7 +347,7 @@ a.button.lamp:hover::after { translate: 0.2rem 0; }
 .block details > .stack { padding-bottom: 1rem; }
 .block.danger-zone { border-color: color-mix(in srgb, var(--red) 30%, var(--border)); background: color-mix(in srgb, var(--red) 4%, transparent); }
 .block.danger-zone h2 { color: var(--red); }
-.balance { font-family: var(--font-serif); font-size: clamp(2.75rem, 2rem + 3vw, 3.75rem); letter-spacing: -0.02em; line-height: 1; font-variant-numeric: tabular-nums; }
+.balance { color: var(--text); font-family: var(--font-serif); font-size: clamp(2.75rem, 2rem + 3vw, 3.75rem); letter-spacing: -0.02em; line-height: 1; font-variant-numeric: tabular-nums; }
 .address { overflow-wrap: anywhere; font-size: 0.9375rem; color: var(--muted); font-family: ui-monospace, "Cascadia Code", Consolas, monospace; }
 .row { display: flex; flex-wrap: wrap; gap: 0.75rem; }
 
