@@ -1,0 +1,180 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>LegacyX film</title><link rel="icon" href="data:,">
+<style>
+  @font-face { font-family: "Manrope"; src: url(assets/Manrope.woff2); font-weight: 400 700 }
+  @font-face { font-family: "Caveat"; src: url(assets/Caveat.woff2) }
+  @font-face { font-family: "Marcellus"; src: url(assets/Marcellus.woff2) }
+  :root { --bg: #08090a; --ink: #f1f2f4; --soft: #c3c7ce; --gold: #e2c99d }
+  * { box-sizing: border-box; margin: 0 }
+  html, body { width: 1920px; height: 1080px; overflow: hidden; background: var(--bg); color: var(--ink); font-family: "Manrope", sans-serif }
+  #cards { position: absolute; inset: 0; width: 1920px; height: 1080px }
+  #room { position: absolute; inset: 0; perspective: 2200px }
+  .panel { position: absolute; left: 50%; top: 50%; overflow: hidden; border-radius: 26px; background: var(--bg); box-shadow: 0 0 0 1.5px #3a3e45, 0 60px 120px #000; visibility: hidden }
+  .panel canvas { display: block; width: 100%; height: 100% }
+  .line { position: absolute; font: 400 132px/1.04 "Marcellus", serif; letter-spacing: -.035em; visibility: hidden; white-space: nowrap }
+  .line span { display: inline-block; overflow: hidden; vertical-align: top; padding: .04em .05em .18em; margin: 0 -.03em -.14em }
+  .line i { display: inline-block; font-style: normal } .line .gold { color: var(--gold) }
+  #logo { position: absolute; left: 0; right: 0; top: 400px; display: flex; justify-content: center; align-items: center; font: 400 250px/1 "Marcellus", serif; letter-spacing: -.025em; visibility: hidden }
+  #logo .word { display: inline-block; overflow: hidden; padding: 0 0 .22em; margin-bottom: -.22em } #logo .word i { display: inline-block; font-style: normal; padding-right: .06em }
+  #logo svg { width: 194px; height: 202px; overflow: visible }
+  #note { position: absolute; left: 0; right: 0; bottom: 34px; text-align: center; font-weight: 500; font-size: 30px; color: #a4a9b2; opacity: 0 }
+  #url { position: absolute; left: 0; right: 0; top: 800px; text-align: center; font-weight: 600; font-size: 64px; letter-spacing: -.02em; opacity: 0 }
+  #sum { position: absolute; left: 130px; top: 590px; visibility: hidden; display: flex; align-items: baseline; gap: 26px; font: 400 190px/1 "Marcellus", serif; letter-spacing: -.03em; color: var(--gold) }
+  #sum span { width: 425px; font-variant-numeric: tabular-nums }
+  #sum b { font: 500 48px/1 "Manrope"; letter-spacing: 0; color: var(--soft) }
+  #year { position: absolute; left: 0; right: 0; top: 215px; display: flex; justify-content: center; font: 400 470px/1 "Marcellus", serif; letter-spacing: -.03em; visibility: hidden }
+  #year div { height: 1em; overflow: hidden } #year i { display: block; font-style: normal; line-height: 1 }
+  #book { position: absolute; left: 50%; top: 50%; width: 900px; height: 960px; margin: -480px 0 0 -450px; border-radius: 14px; visibility: hidden; color: #1d2430; font: 600 98px/1 "Caveat"; box-shadow: 0 60px 120px #000;
+    background: linear-gradient(90deg, transparent 112px, #c9867c 112px 115px, transparent 115px), repeating-linear-gradient(transparent 0 127px, #bfc6cd 127px 130px) 0 78px, #e9e2d3 }
+  #book p { position: absolute; left: 150px; white-space: nowrap; padding: 0 30px 12px 0 } #book .top { font-size: 150px; top: 42px } #book .last { color: #7d4a08; font-size: 112px }
+  #book svg { position: absolute; left: 26px; width: 76px; height: 76px; fill: none; stroke: #7d4a08; stroke-width: 11; stroke-linecap: round; stroke-linejoin: round }
+  #pen { position: absolute; left: 0; top: 0; width: 26px; height: 430px; transform-origin: 13px 430px; border-radius: 13px 13px 0 0; background: linear-gradient(90deg, #15171a, #5b626c 45%, #15171a); clip-path: polygon(0 0, 100% 0, 100% 88%, 58% 100%, 42% 100%, 0 88%); opacity: 0 }
+  #black { position: absolute; inset: 0; background: var(--bg); opacity: 0; pointer-events: none }
+</style></head><body>
+<canvas id="cards"></canvas><div id="room"></div>
+<div id="year"></div><div id="sum"><span></span><b>test USDC</b></div>
+<div id="logo"><span class="word"><i>Legacy</i></span><svg viewBox="10 8 80 84"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#f3e3c6"/><stop offset=".55" stop-color="#c9a56b"/><stop offset="1" stop-color="#e6cd9f"/></linearGradient><mask id="gap" maskUnits="userSpaceOnUse" x="-90" y="-90" width="180" height="180"><rect x="-90" y="-90" width="180" height="180" fill="#fff"/><rect id="cut" x="-16.5" y="-70" width="33" height="140" transform="rotate(38)" fill="#000"/></mask></defs><g transform="translate(50 50)"><g mask="url(#gap)"><rect id="under" x="-11.5" y="-50" width="23" height="100" rx="5.5" fill="#eceef1"/></g><rect id="over" x="-11.5" y="-50" width="23" height="100" rx="5.5" fill="url(#g)"/></g></svg></div>
+<div id="url">legacyx.lifestyle</div><div id="note">Recorded on testnet. Waits are cut short.</div><div id="black"></div>
+<script src="assets/gsap.min.js"></script>
+<script type="importmap">{ "imports": { "three": "./assets/three.module.min.js" } }</script>
+<script type="module">
+import { createStage, DEG } from "./cards.js";
+const $ = (s) => document.querySelector(s), BPM = 120, { length: LENGTH, lines: L } = await (await fetch("timing.json")).json(), s = (i, o = 0) => L[i].from + o, e = (i, o = 0) => L[i].to + o;   // s(3): when line 3 of the narration starts. e(3): when it ends.
+await Promise.all(['400 100px "Marcellus"', '600 100px "Manrope"', '500 100px "Manrope"', '600 100px "Caveat"'].map((f) => document.fonts.load(f)));
+const tl = gsap.timeline({ paused: true }), cues = [], cue = (t, name) => cues.push([t, name]);
+const move = (target, at, secs, values, ease = "power3.inOut") => tl.to(target, { ...values, duration: secs, ease, overwrite: false }, at);
+const put = (target, at, values) => tl.set(target, values, at);
+
+/* ---------- Words ---------- */
+function say(text, at, out, { x = 130, y = 150, size = 132, center, step = .22, gold } = {}) {
+  const line = document.createElement("div"); line.className = "line"; line.style.cssText = `top:${y}px;font-size:${size}px;` + (center ? "left:0;right:0;text-align:center" : `left:${x}px`);
+  line.innerHTML = text.split(" ").map((w) => `<span><i class="${gold === "*" || w.replace(/\W/g, "") === gold ? "gold" : ""}">${w}</i></span>`).join(" "); document.body.insertBefore(line, $("#black"));
+  put(line, at, { visibility: "visible" }); put(line, out + .5, { visibility: "hidden" });
+  line.querySelectorAll("i").forEach((w, i) => { tl.fromTo(w, { yPercent: 125 }, { yPercent: 0, duration: .75, ease: "power4.out" }, at + i * step); move(w, out + i * .03, .36, { yPercent: -125 }, "power3.in"); cue(at + i * step, "word"); });
+}
+
+/* ---------- Cards ---------- */
+const VIEWS = { shares: { x: 640, y: 512, w: 1230, hide: 0 }, make: { x: 850, y: 330, w: 800, hide: 500 }, split: { x: 850, y: 422, w: 820, hide: 500 }, split2: { x: 850, y: 306, w: 820, hide: 500 }, done: { x: 640, y: 365, w: 1230, hide: 0 }, invite: { x: 845, y: 440, w: 750 }, check: { x: 850, y: 380, w: 760 }, checked: { x: 640, y: 420, w: 1215 } };   // crops, in page pixels. Left of "hide" stays blank, so a crop never shows the edge of something
+const stage = createStage($("#cards")), body = "Manrope", serif = "Marcellus", H = 1009;
+const front = (name, amount, share) => [[name, 105, 225, `160px ${serif}`], ...(amount ? [[amount, 100, H - 105, `600 150px ${body}`]] : []), ...(share ? [[share, 1496, H - 106, `600 112px ${body}`, "right"]] : [])];
+const STEEL = { colour: "#4b525d", ink: "#fff", rough: .34, petals: 9 }, GRAPHITE = { colour: "#2a2d32", ink: "#fff", rough: .3, petals: 7 }, GOLD = { colour: "#e3b86f", ink: "#160c00", rough: .25, petals: 10 };
+const pose = () => ({ x: 0, y: 0, z: 0, rx: 0, ry: 0, rz: 0, s: 1, show: 0, print: 1 });
+const deck = { own: [stage.card({ ...STEEL, front: front("Bimbo") }), pose()], plain: [stage.card({ ...GRAPHITE, front: front("Ada", "0.20", "20%") }), pose()], gold: [stage.card({ ...GOLD, front: front("Ada", "0.20", "20%"), back: [["For Ada", 105, 235, `170px ${serif}`], ["Open with your fingerprint.", 108, H - 205, `600 76px ${body}`], ["Nothing else to remember.", 108, H - 100, `600 76px ${body}`]] }), pose()] };
+const own = deck.own[1], plain = deck.plain[1], gold = deck.gold[1], room = { light: 0, turn: -60, lines: 0 };
+
+/* ---------- Recordings ---------- */
+const shots = {}; for (const n of ["plan-money", "name-ada", "ada-accepts", "check-in", "first-claim", "cancel", "ada-claims"]) { const l = await (await fetch(`footage/${n}/log.json`)).json(), t0 = l.frames[0][0]; shots[n] = { ...l, frames: l.frames.map(([t, f]) => [t - t0, f]), events: l.events.map((e) => ({ ...e, t: e.t - t0 })) }; }
+const at = (shot, name, n = 0) => shots[shot].events.filter((e) => e.name === name)[n].t;
+const cache = new Map();
+const picture = (url) => { if (!cache.has(url)) { const i = new Image(); i.src = url; cache.set(url, i.decode().then(() => i)); if (cache.size > 24) cache.delete(cache.keys().next().value); } return cache.get(url); };
+/** cuts: [film time, recording time from, recording time to, film seconds]. The view is what the panel shows, in page pixels. */
+function panel(name, w, h, view, cuts) {
+  const el = document.createElement("div"); el.className = "panel"; el.style.cssText = `width:${w}px;height:${h}px;margin:${-h / 2}px 0 0 ${-w / 2}px`; const c = document.createElement("canvas"); c.width = w * 1.25; c.height = h * 1.25; el.append(c); $("#room").append(el);
+  const g = c.getContext("2d"), shot = shots[name], p = { el, view, pose: { x: 0, y: 0, z: 0, rx: 0, ry: 0, s: 1, show: 0, a: 1 } };
+  for (const [ft, from, to, secs] of cuts) for (const e of shot.events) if (e.box && e.t >= from && e.t <= to && !/^(name|income|type-|code|can-)/.test(e.name)) cue(+(ft + (e.t - from) / (to - from) * secs).toFixed(3), /^more/.test(e.name) ? "tick" : "press");
+  p.paint = async (t) => {
+    const cut = cuts.filter((k) => k[0] <= t).pop() || cuts[0], r = cut[1] + (cut[2] - cut[1]) * Math.min(1, Math.max(0, (t - cut[0]) / cut[3]));
+    let i = 0; while (i + 1 < shot.frames.length && shot.frames[i + 1][0] <= r) i++;
+    const img = await picture(`footage/${name}/${shot.frames[i][1]}`), k = img.width / shot.width, vw = view.w, vh = vw * h / w, vx = Math.max(0, Math.min(shot.width - vw, view.x - vw / 2)), vy = Math.max(0, Math.min(shot.height - vh, view.y - vh / 2));
+    g.imageSmoothingQuality = "high"; g.drawImage(img, vx * k, vy * k, vw * k, vh * k, 0, 0, c.width, c.height); if (view.hide > vx) { g.fillStyle = "#08090a"; g.fillRect(0, 0, (view.hide - vx) * c.width / vw, c.height); }
+    const near = shot.events.filter((e) => e.box && !/^(code|can-)/.test(e.name) && e.t >= cut[1] - .6 && e.t <= cut[2] + .3), z = c.width / vw; if (!near.length) return;
+    const mid = (e) => [e.box.x + e.box.width * .78, e.box.y + e.box.height * .7]; let [px, py] = mid(near[0]), press = 9;
+    for (const e of near) { const u = Math.min(1, Math.max(0, (r - (e.t - .45)) / .4)), s = u * u * (3 - 2 * u), [ex, ey] = mid(e); if (u > 0) { px += (ex - px) * s; py += (ey - py) * s; } if (r >= e.t) press = r - e.t; }
+    if (shot.width < 700 && press > .5) return; const X = (px - vx) * z, Y = (py - vy) * z, dip = press < .25 ? .8 : 1;
+    if (press < .5) { g.beginPath(); g.arc(X, Y, (14 + press * 60) * z, 0, 7); g.strokeStyle = `rgba(226,201,157,${.9 * (1 - press / .5)})`; g.lineWidth = 2.4 * z; g.stroke(); }
+    g.beginPath(); g.arc(X, Y, 11 * dip * z, 0, 7); g.fillStyle = "rgba(255,255,255,.92)"; g.shadowColor = "#000"; g.shadowBlur = 12; g.fill(); g.lineWidth = 1.5 * z; g.strokeStyle = "rgba(0,0,0,.55)"; g.stroke(); g.shadowBlur = 0;
+  };
+  panels.push(p); return p;
+}
+const panels = [], arrive = (p, t, from) => { const { tx = 0, ty = 0, ...pose } = from; put(p.pose, t, { show: 1 }); tl.fromTo(p.pose, pose, { x: tx, y: ty, z: 0, rx: 0, ry: 0, a: 1, duration: 1, ease: "power3.out", immediateRender: false }, t); cue(t - .1, "whoosh"); }, leave = (p, t, to) => { move(p.pose, t, .5, { ...to, a: 0 }, "power3.in"); put(p.pose, t + .5, { show: 0 }); };
+
+/** Joins [film time, recording time] points into cuts, so a press lands on the word that names it. */
+const track = (...points) => points.slice(1).map(([f, r], i) => [points[i][0], points[i][1], r, f - points[i][0]]);
+const note = (from, to, x = 0) => { put("#note", from, { x }); move("#note", from, .3, { opacity: 1 }, "none"); move("#note", to, .3, { opacity: 0 }, "none"); };
+const show = (o, from, to) => { put(o, from, { show: 1 }); put(o, to, { show: 0 }); };
+
+/* ---------- The new year ---------- */
+$("#year").innerHTML = "202".split("").map((d) => `<div><i>${d}</i></div>`).join("") + "<div><i id='roll'>6<br>7</i></div>";
+put("#year", 0, { visibility: "visible" }); tl.fromTo("#year", { opacity: 0, scale: .94 }, { opacity: 1, scale: 1, duration: .6, ease: "power3.out" }, 0); move(room, 0, 1.6, { light: .5, lines: 1 }, "power2.out"); cue(0, "swell");
+say("Don’t let", s(0), s(1, -.75), { y: 78, center: 1, size: 120 }); move("#roll", s(0, .55), .6, { y: -470 }, "power4.inOut"); cue(s(0, .9), "hit");
+say("become another year of making money", s(0, 1.35), s(1, -.72), { y: 700, center: 1, size: 96, step: .16 }); say("without building wealth", s(0, 3.35), s(1, -.7), { y: 830, center: 1, size: 140, gold: "*" });
+move("#year", s(1, -.7), .5, { scale: 1.6, opacity: 0 }, "power3.in"); put("#year", s(1, -.15), { visibility: "hidden" });
+
+/* ---------- Bimbo and the list ---------- */
+put(room, s(1, -.4), { light: .3, turn: -60 }); move(room, s(1, -.3), 1.2, { light: 1, turn: 30 }, "power2.out"); show(own, s(1, -.4), s(2, .25)); put(own, s(1, -.4), { y: -.2, rx: -8, s: 1.95 }); tl.fromTo(own, { x: 9.5, ry: -60, rz: 9 }, { x: 3.6, ry: -24, rz: 5, duration: 1, ease: "power3.out", immediateRender: false }, s(1, -.4)); cue(s(1, -.3), "whoosh");
+say("Meet", s(1), s(2, -.25), { y: 380 }); say("Bimbo", s(1, .3), s(2, -.22), { y: 530, gold: "*", size: 170 }); move(own, s(2, -.35), .6, { x: 10, ry: 20 }, "power3.in");
+const book = document.createElement("div"); book.id = "book"; $("#room").append(book); const pen = document.createElement("div"); pen.id = "pen";
+const GOALS = [["My 2027", 0, s(2, .9), .8, "top"], ["Earn more", 290, s(3, .4), .55], ["Save better", 420, s(3, 1.2), .55], ["Grow my money", 550, s(3, 1.95), .7], ["Build my future", 680, s(3, 2.95), .8], ["Take control of it", 805, s(5, .2), 1.05, "last"]];
+const dot = { x: 700, y: 900 }, wide = []; for (const [text, y, t, d, kind = ""] of GOALS) { const p = document.createElement("p"); p.textContent = text; p.className = kind; if (y) p.style.top = y + "px"; book.append(p); const h = p.offsetHeight, w = p.offsetWidth - 30; wide.push([p, y, w]); tl.fromTo(p, { clipPath: "inset(-10% 100% -20% 0)" }, { clipPath: "inset(-10% 0% -20% 0)", duration: d, ease: "sine.inOut" }, t); move(dot, t - .22, .22, { x: 150, y: (y || 42) + h * .62 }, "power2.inOut"); move(dot, t, d, { x: 150 + w, }, "sine.inOut"); for (let i = 0; i < d / .13; i++) cue(+(t + i * .13).toFixed(3), "pencil"); }
+book.append(pen); const ticks = wide.slice(1).map(([, y], i) => { const v = document.createElementNS("http://www.w3.org/2000/svg", "svg"); v.setAttribute("viewBox", "0 0 76 76"); v.style.top = y + 14 + "px"; v.innerHTML = '<path pathLength="1" stroke-dasharray="1 1.1" d="M10 42 L30 62 L68 14"/>'; book.append(v); return v.firstChild; });
+const leaf = { x: 0, y: 0, rz: 0, ry: 0, s: 1, a: 0 };
+put(leaf, s(2, -.2), { a: 1, s: 1 }); tl.fromTo(leaf, { x: 1100, y: 160, rz: 14, ry: -40 }, { x: 420, y: 10, rz: 2.5, ry: -7, duration: 1, ease: "power3.out", immediateRender: false }, s(2, -.2)); cue(s(2, -.2), "whoosh"); tl.to(pen, { opacity: 1, duration: .25 }, s(2, .5));
+say("Big plans", s(2, .3), s(4, -.3), { y: 380 }); say("for 2027", s(2, .9), s(4, -.27), { y: 530, gold: "2027" });
+move(leaf, s(4, -.1), e(5) - s(4, -.1), { s: 1.1, y: -60, rz: 1 }, "sine.inOut"); say("More than", s(4, .3), s(5, -.1), { y: 390, size: 108 }); say("making money", s(4, 1), s(5, -.07), { y: 515, size: 108 }); say("Take control", s(5, .3), e(5, .45), { y: 455, size: 116, gold: "*" });
+move(pen, e(5, .1), .25, { opacity: 0 }, "none"); move(leaf, e(5, .35), .5, { y: 1300, rz: -8 }, "power3.in"); put(leaf, e(5, .9), { a: 0 }); cue(e(5, .4), "whoosh");
+
+/* ---------- LegacyX ---------- */
+const bars = { a: -160, b: 160, cut: 0 }, logo = (t, top) => { put(bars, t - .05, { a: -160, b: 160, cut: 0 }); put("#logo", t, { visibility: "visible", top, scale: 1, opacity: 1 }); move(bars, t, .45, { a: 0 }, "power4.out"); move(bars, t + .4, .45, { b: 0, cut: 1 }, "power4.out"); tl.fromTo("#logo .word i", { xPercent: 108 }, { xPercent: 0, duration: .8, ease: "power4.out", immediateRender: false }, t + .75); cue(t + .05, "hit"); cue(t + .5, "clink"); cue(t + .75, "whoosh"); };
+move(room, e(5, .3), .6, { light: 0, turn: -60 }, "power2.in"); logo(s(6, .35), 400); tl.to("#logo", { scale: 1.05, duration: s(7) - s(6, .35) - .45, ease: "none" }, s(6, .36)); move("#logo", s(7, -.45), .45, { scale: 5, opacity: 0 }, "power3.in"); put("#logo", s(7, .01), { visibility: "hidden" });
+
+/* ---------- Every payday has a purpose ---------- */
+say("Every payday", s(7, .1), s(8, -.35), { y: 390, center: 1, size: 170 }); say("has a purpose", s(7, .9), s(8, -.32), { y: 570, center: 1, size: 170, gold: "purpose" }); cue(s(7, .1), "hit");
+const M = "plan-money", m = (n, i) => at(M, n, i), v1 = { x: 850, y: 608, w: 860, hide: 500 }, nine = s(9);
+const money = panel(M, 1500, 860, v1, [
+  ...track([s(8, -.2), m("tile-rent") - .8], [s(8, 2.05), m("tile-rent")], [s(8, 2.6), m("tile-savings")], [s(8, 3.2), m("add-Investments")], [s(8, 4.35), m("add-Ada")], [nine - .1, m("add-Ada") + .5]),
+  ...track([nine - .1, m("more-Rent", 0) - .4], [nine + 2.3, m("more-Ada", 3) + .5]), ...track([nine + 2.4, m("make") - .25], [nine + 3, m("make") + .3]), // After each move the page shows it in green. The next press is where the last result is on screen with every other row.
+  ...track([nine + 3, m("move-Savings") + .02], [nine + 3.65, m("move-Savings") + .2]), ...track([nine + 3.65, m("move-Investments") + .02], [nine + 4.3, m("move-Investments") + .2]), ...track([nine + 4.3, m("move-Ada") + .02], [nine + 4.95, m("move-Ada") + .2]), ...track([nine + 4.95, m("moved-Ada") + .3], [nine + 7, m("moved-Ada") + 1.3])]);
+arrive(money, s(8, -.2), { x: 500, y: 90, z: -500, ry: -32, rx: 12, a: 0, ty: -20 }); note(s(8, .4), s(10, -.7));
+move(v1, nine - .3, .8, VIEWS.shares); move(v1, nine + 2.3, .5, VIEWS.make); put(v1, nine + 3, VIEWS.split); put(v1, nine + 3.65, VIEWS.split2); put(v1, nine + 4.95, VIEWS.done); for (let i = 0; i < 4; i++) cue(nine + 3.05 + i * .65, "coin");
+leave(money, s(10, -.7), { ry: 40, x: -900, z: -300 });
+
+/* ---------- Someone special ---------- */
+put(room, s(10, -.5), { light: .8, turn: -40, lines: 1 }); show(plain, s(10, -.4), s(11, 1.444)); put(plain, s(10, -.4), { rx: -10, s: 1.9 }); tl.fromTo(plain, { x: 9.5, y: -.6, ry: -40, rz: 8 }, { x: 3.7, y: -.3, ry: -22, rz: 4, duration: 1.1, ease: "power3.out", immediateRender: false }, s(10, -.4));
+say("Beyond her", s(10, .1), s(11, -.2), { y: 380 }); say("own goals", s(10, .8), s(11, -.17), { y: 530 });
+const flip = { ry: -22 }; move(flip, s(11, 1), 1, { ry: 338 }, "power3.inOut"); move(room, s(11, .9), 1.6, { turn: -8, light: .72 }, "power2.out"); cue(s(11, 1), "whoosh"); cue(s(11, 1.5), "gold");
+say("Someone", s(11, .4), s(12, -.4), { y: 380 }); say("special", s(11, .8), s(12, -.37), { y: 530, gold: "*" });
+show(gold, s(11, 1.444), s(12, .2)); put(gold, s(11, 1.444), { x: 3.7, y: -.3, z: 0, rx: -10, rz: 4, s: 1.9 }); move(gold, s(12, -.4), .6, { x: 9, y: .5 }, "power3.in");
+const v2 = { x: 845, y: 330, w: 750 }, N = "name-ada", named = panel(N, 1500, 860, v2, [...track([s(12, -.2), .2], [s(12, 2.2), at(N, "invite")], [s(12, 2.5), at(N, "invite") + .3]), ...track([s(12, 2.5), at(N, "invite") + .7], [s(13, .1), at(N, "invite") + 1.2])]);
+arrive(named, s(12, -.2), { x: 700, y: 60, z: -400, ry: -28, rx: 8, a: 0, ty: -20 }); move(v2, s(12, 2), 1, VIEWS.invite); leave(named, s(13, -.5), { x: -1100, ry: 30 });
+const PHONE = [484, 900], phoneIn = { x: 900, y: 200, z: -300, ry: -35, rx: 8, a: 0, tx: 520, ty: 0 }, A = "ada-accepts", v3 = { x: 242, y: 450, w: 484 };
+const accept = panel(A, ...PHONE, v3, [...track([s(13, -.3), at(A, "accept") - .5], [s(13, 1), at(A, "accept") + .1]), ...track([s(13, 1.5), at(A, "code")], [s(14, .3), at(A, "code") + 1.4])]);
+arrive(accept, s(13, -.3), phoneIn); say("Their own", s(13), s(14, -.35), { y: 380 }); say("passkey", s(13, .5), s(14, -.32), { y: 530, gold: "*" }); cue(s(13, 1.5), "code"); leave(accept, s(14, -.45), { x: 1200, ry: -40 }); note(s(12, .3), s(13, -.6)); note(s(13, .2), s(14, -.5), -400);
+
+/* ---------- Still in control ---------- */
+const v4 = { x: 640, y: 430, w: 1280 }, C = "check-in", check = panel(C, 1500, 860, v4, [...track([s(14, -.3), at(C, "check-in") - .9], [s(14, .75), at(C, "check-in")], [s(14, 1.1), at(C, "check-in") + .3]), ...track([s(14, 1.1), at(C, "checked-in") - .1], [s(15), at(C, "checked-in") + 2.4])]);
+arrive(check, s(14, -.3), { x: -600, y: 60, z: -400, ry: 28, rx: 8, a: 0, ty: -20 }); move(v4, s(14, -.1), .9, VIEWS.check); move(v4, s(14, 1.3), 1.1, VIEWS.checked); cue(s(14, 1.15), "coin"); note(s(14, .2), s(15, -.6)); leave(check, s(15, -.55), { z: -900 });
+const Q = "first-claim", v5 = { x: 242, y: 450, w: 484 }, first = panel(Q, ...PHONE, v5, [...track([s(15, -.3), at(Q, "can-start") - .3], [s(15, 1.9), at(Q, "start-claim")], [s(15, 2.3), at(Q, "start-claim") + .3]), ...track([s(15, 2.3), at(Q, "started") + .2], [s(16, .2), at(Q, "started") + 1.8])]);
+arrive(first, s(15, -.3), phoneIn); say("If she goes", s(15), s(16, -.35), { y: 380 }); say("quiet", s(15, .5), s(16, -.32), { y: 530 }); note(s(15, .2), s(16, -.5), -400); leave(first, s(16, -.45), { x: 1200, ry: -40 });
+const X = "cancel", v6 = { x: 640, y: 430, w: 1280 }, stop = panel(X, 1500, 860, v6, [...track([s(16, -.3), at(X, "cancel") - 1.5], [s(16, 2.1), at(X, "cancel")], [s(16, 2.45), at(X, "cancel") + .3]), ...track([s(16, 2.45), at(X, "cancelled") - .1], [e(16, 1), at(X, "cancelled") + 2.4])]);
+arrive(stop, s(16, -.3), { x: -600, y: 60, z: -400, ry: 28, rx: 8, a: 0, ty: -20 }); move(v6, s(16, .2), 1, VIEWS.check); move(v6, s(16, 2.6), 1, VIEWS.checked); cue(s(16, 2.5), "gold"); note(s(16, .2), e(16, .5)); leave(stop, e(16, .55), { z: -900 });
+
+/* ---------- When the conditions are met ---------- */
+const K = "ada-claims", v7 = { x: 242, y: 450, w: 484 }, got = s(17, 2.6), claim = panel(K, ...PHONE, v7, [...track([e(16, .8), at(K, "started") + .4], [s(17, .5), at(K, "can-receive") - .5]), ...track([s(17, .5), at(K, "can-receive") + .2], [got - .35, at(K, "receive")], [got, at(K, "receive") + .3]), ...track([got, at(K, "received") - .1], [s(18), at(K, "received") + 4.8])]);
+arrive(claim, e(16, .8), phoneIn); for (let t = Math.ceil(e(16, 1.3) * 2) / 2; t < s(17, .4); t += .5) cue(t, "clock"); note(e(16, 1.2), e(17, .5), -400); move(claim.pose, s(17), 7, { s: 1.1, x: 480 }, "sine.inOut"); cue(got, "drop");
+say("When the wait", s(17), got - .5, { y: 380 }); say("is over", s(17, .6), got - .47, { y: 530 }); say("They receive", got, e(17, .5), { y: 270 }); say("their share", got + .4, e(17, .53), { y: 415, gold: "*" }); const sum = { v: 0 }; put("#sum", got + .3, { visibility: "visible" }); tl.fromTo("#sum", { opacity: 0 }, { opacity: 1, duration: .3 }, got + .3); move(sum, got + .4, 1.4, { v: .2 }, "power2.out"); for (let i = 0; i < 8; i++) cue(+(got + .4 + i * .15).toFixed(3), "tick"); cue(got + 1.8, "coin");
+say("No claim fee", e(17, -1.2), e(17, .55), { y: 800, size: 90 }); move("#sum", e(17, .5), .3, { opacity: 0 }, "power2.in"); leave(claim, e(17, .5), { x: 1200, ry: -40 });
+
+/* ---------- This 2027 ---------- */
+put(room, e(17, .6), { light: .05, turn: -60, lines: .2 }); put(flip, e(17, .6), { ry: -34 }); show(gold, e(17, .8), s(21, .2)); put(gold, e(17, .8), { x: 3.6, y: -.2, z: 0, rx: -8, rz: 5, s: 1.95 }); move(room, e(17, .9), 1.4, { light: .72, lines: 1 }, "power2.out"); move(room, e(17, .9), 7, { turn: 0 }, "sine.inOut"); move(flip, e(17, .9), s(21) - e(17, .9), { ry: -16 }, "sine.inOut"); cue(e(17, .9), "swell");
+say("Don’t just", s(18, .7), s(19, -.2), { y: 380 }); say("make money", s(18, 1.1), s(19, -.17), { y: 530 });
+const third = (L[19].to - L[19].from) / 3; say("Own it.", s(19, third * .45), s(20, -.2), { y: 290 }); say("Manage it.", s(19, third * 1.25), s(20, -.17), { y: 440 }); say("Build with it.", s(19, third * 2.05), s(20, -.14), { y: 590 });
+say("Decide who", s(20, .2), s(21, -.4), { y: 380 }); say("benefits", s(20, .9), s(21, -.37), { y: 530, gold: "*" }); move(gold, s(21, -.4), .6, { x: 10, y: .5 }, "power3.in");
+put(leaf, s(21, -.35), { a: 1, s: 1 }); tl.fromTo(leaf, { x: 1100, y: 160, rz: 14, ry: -40 }, { x: 420, y: 0, rz: 2, ry: -7, duration: .9, ease: "power3.out", immediateRender: false }, s(21, -.35)); cue(s(21, -.35), "whoosh");
+ticks.forEach((p, i) => { tl.fromTo(p, { strokeDashoffset: 1.05 }, { strokeDashoffset: 0, duration: .3, ease: "power2.out" }, s(21, .7 + i * .45)); cue(s(21, .72 + i * .45), "check"); }); say("More than a", s(21, .4), s(22, -.55), { y: 380 }); say("resolution", s(21, 1), s(22, -.52), { y: 530, gold: "*" });
+move(leaf, s(22, -.6), .5, { y: 1300, rz: -8 }, "power3.in"); put(leaf, s(22, -.05), { a: 0 }); move(room, s(22, -.6), .6, { light: 0 }, "none");
+logo(s(22, -.05), 260); const part = (L[22].to - L[22].from); say("Build it. Own it. Pass it on", s(22, part * .33), LENGTH + 5, { y: 590, center: 1, size: 120, step: part * .085 });
+tl.fromTo("#url", { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: .6, ease: "power3.out" }, s(23)); cue(s(23), "word"); tl.to("#logo", { scale: 1.03, duration: LENGTH - s(22), ease: "none" }, s(22));
+
+/* ---------- One exact frame ---------- */
+window.seek = async (t) => {
+  t = Math.min(t, LENGTH); tl.time(t); gold.ry = flip.ry; if (t >= s(11, 1)) plain.ry = flip.ry;
+  Object.values(deck).forEach(([{ group, inks }, p], i) => { const d = Math.sin(t * .75 + i * 1.3); group.visible = p.show > 0; group.position.set(p.x, p.y + d * .035, p.z); group.rotation.set((p.rx + d * .6) * DEG, p.ry * DEG, p.rz * DEG); group.scale.setScalar(p.s); inks.forEach((m) => { m.opacity = .94 * Math.min(1, .06 + room.light); }); });
+  stage.draw({ ...room, spin: t * .02 });
+  $("#under").setAttribute("transform", `rotate(-38) translate(0 ${bars.a})`); $("#over").setAttribute("transform", `rotate(38) translate(0 ${bars.b})`); $("#cut").setAttribute("transform", `rotate(38) translate(0 ${bars.b})`);
+  book.style.visibility = leaf.a ? "visible" : "hidden"; book.style.transform = `translate3d(${leaf.x}px,${leaf.y + Math.sin(t * .8) * 4}px,0) rotateY(${leaf.ry}deg) rotateZ(${leaf.rz}deg) scale(${leaf.s})`; pen.style.transform = `translate(${dot.x - 13}px,${dot.y - 430 + Math.sin(t * 34) * 7}px) rotate(32deg)`;
+  $("#sum span").textContent = sum.v.toFixed(2);
+  for (const p of panels) { const q = p.pose, on = q.show > 0 && q.a > .004; p.el.style.visibility = on ? "visible" : "hidden"; if (!on) continue; p.el.style.opacity = q.a; p.el.style.transform = `translate3d(${q.x}px,${q.y + Math.sin(t * .8) * 5}px,${q.z}px) rotateX(${q.rx}deg) rotateY(${q.ry + Math.sin(t * .6) * .6}deg) scale(${q.s})`; await p.paint(t); }
+};
+window.FILM = { length: LENGTH, bpm: BPM, cues: cues.sort((a, b) => a[0] - b[0]) };
+tl.time(LENGTH).time(0); await seek(0); window.READY = 1;
+if (!location.search.includes("clean")) { const start = performance.now(); (async function play() { await seek((performance.now() - start) / 1000 % LENGTH); requestAnimationFrame(play) })() }
+</script></body></html>

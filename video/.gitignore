@@ -1,0 +1,8 @@
+node_modules/
+parts/
+stills/
+footage/
+*.wav
+*.mp4
+*.png
+cues.json
