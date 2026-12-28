@@ -82,7 +82,8 @@ export async function startDemoPlan(owner: Page): Promise<void> {
 export const potButton = (owner: Page, name: string) =>
   owner.getByRole("navigation", { name: "Your funds" }).getByRole("button", { name });
 export async function openPot(owner: Page, name: string): Promise<void> {
-  await potButton(owner, name).click();
+  // The front card covers most of the ones behind it, so press the strip that shows.
+  await potButton(owner, name).click({ position: { x: 40, y: 24 } });
   await expect(potButton(owner, name)).toHaveAttribute("aria-current", "true");
 }
 

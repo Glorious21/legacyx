@@ -70,7 +70,7 @@ stateDiagram-v2
 
 ### What else it does
 
-- **A budget planner.** Enter a salary or other income, choose a percentage for each fund, and move each
+- **A budget planner.** Enter a salary or other income, tap the funds you need, give each a percentage, and move each
   share. The income must already be in your account: LegacyX can't collect it from an employer or bank.
 - **Funds.** One passkey can open up to six, each with its own money, beneficiary and check-in.
 - **A letter for the beneficiary.** It opens after they receive the money. Our server enforces this, not the
@@ -141,7 +141,7 @@ The database tables are in [`services/supabase`](services/supabase).
 
 ```bash
 npm run typecheck                    # in apps/web
-npm test                             # 152 unit tests
+npm test                             # 155 unit tests
 npx playwright install chromium      # once
 npm run build && npm run test:e2e    # browser tests, using real testnet transactions
 ```
@@ -209,7 +209,7 @@ Windows. A different Rust version or system may produce a different file.
 | Part | State | How it was tested |
 |---|---|---|
 | Policy contract | On testnet | 35 contract tests and a scripted testnet run |
-| Web app | Live at [legacyx.lifestyle](https://legacyx.lifestyle) | 152 unit tests and 19 browser tests. On this version 18 passed on a local build, and the letter, budget planner and home page tests passed on the live site |
+| Web app | Live at [legacyx.lifestyle](https://legacyx.lifestyle) | 155 unit tests and 19 browser tests. On this version 18 passed on a local build. The letter test needs a database, and last passed on the live site with the version before this |
 | Passkeys | Working | Chromium's virtual passkey device, and by hand on a phone |
 | Budget planner, funds, letters and backup passkeys | Working | Browser tests on the live site. Not tried on real devices yet |
 | Email reminders | Working | A real reminder arrived after a check started by hand. The daily check hasn't been seen running by itself |

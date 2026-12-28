@@ -1,38 +1,19 @@
-/* Design tokens: the one place to change how LegacyX looks. Theme: dark heirloom. */
+/* Design tokens: the one place to change how LegacyX looks. Theme: metal cards in a dark room. */
 :root {
   color-scheme: dark;
 
-  /* Colour */
-  --bg: #07070b;
-  --bg-raised: #0e0e15;
-  --surface: rgb(255 255 255 / 0.035);
-  --surface-strong: rgb(255 255 255 / 0.07);
-  --border: rgb(255 255 255 / 0.09);
-  --border-strong: rgb(255 255 255 / 0.2);
-  --text: #f4f1ea;
-  --muted: #a7a6b4;
-  --faint: #9a99a7;
-  --gold: #e8b54a;
-  --gold-light: #f6d68a;
-  --gold-glow: color-mix(in srgb, var(--gold) 32%, transparent);
-  --green: #62d6a0;
-  --red: #ff8473;
-  --violet-glow: color-mix(in srgb, #6d5cff 30%, transparent);
-
-  /* Older names, kept so every component follows the theme */
-  --paper: var(--bg);
-  --ink: var(--text);
-  --quiet-ink: var(--muted);
-  --on-dark-quiet: var(--muted);
-  --lamp: var(--gold);
-  --lamp-glow: var(--gold-glow);
-  --indigo: #12121b;
-  --indigo-deep: #0a0a10;
-  --indigo-night: #040406;
-  --indigo-soft: var(--surface-strong);
-  --leaf: var(--green);
-  --clay: var(--red);
-  --line: var(--border);
+  /* Colour. Gold is kept for one meaning: money with someone's name on it. */
+  --bg: #08090a;
+  --raised: #25282d;
+  --well: #131518;
+  --line: #25282d;
+  --line-strong: #4a4f57;
+  --text: #f1f2f4;
+  --soft: #c3c7ce;
+  --muted: #a4a9b2;
+  --gold: #e2c99d;
+  --green: #8fd6b0;
+  --red: #ff9384;
 
   /* Type */
   --font-body: var(--font), system-ui, sans-serif;
@@ -40,19 +21,14 @@
 
   /* Shape */
   --radius-s: 0.5rem;
-  --radius-m: 0.875rem;
-  --radius-l: 1.5rem;
+  --radius-m: 0.75rem;
   --radius-pill: 999px;
 
-  /* Depth */
-  --shadow-card: 0 1px 0 rgb(255 255 255 / 0.04) inset, 0 1.5rem 3rem -1.5rem rgb(0 0 0 / 0.6);
-  --shadow-float: 0 2rem 4rem -1rem rgb(0 0 0 / 0.75), 0 0 0 1px rgb(255 255 255 / 0.08);
-
   /* Space */
-  --gutter: clamp(1.25rem, 5vw, 5rem);
-  --content: 76rem;
+  --gutter: clamp(1.125rem, 5.4vw, 5.25rem);
+  --content: 90rem;
+  --top: 5.25rem;
 
   /* Motion */
-  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
-  --ease-spring: cubic-bezier(0.2, 1.6, 0.4, 1);
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
 }

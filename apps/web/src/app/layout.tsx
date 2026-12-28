@@ -1,21 +1,22 @@
 import type { Metadata, Viewport } from "next";
-import { Atkinson_Hyperlegible_Next, Instrument_Serif } from "next/font/google";
+import { Manrope, Marcellus } from "next/font/google";
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { Logo } from "@/components/Logo";
 import { APP_URL } from "@/lib/config";
 import "../styles/tokens.css";
 import "./globals.css";
 
-const font = Atkinson_Hyperlegible_Next({ subsets: ["latin"], variable: "--font" });
-const display = Instrument_Serif({ subsets: ["latin"], weight: "400", style: ["normal", "italic"], variable: "--font-display" });
+const font = Manrope({ subsets: ["latin"], variable: "--font" });
+const display = Marcellus({ subsets: ["latin"], weight: "400", variable: "--font-display" });
 
 export const metadata: Metadata = {
   ...(APP_URL && { metadataBase: new URL(APP_URL), alternates: { canonical: "./" } }),
-  title: "LegacyX: build your wealth, own your future, leave your legacy",
+  title: "LegacyX: build it, own it, pass it on",
   description:
-    "Plan your salary and income, budget it into funds, and choose who benefits. Your money stays in an account only you control. On Stellar’s test network.",
+    "LegacyX splits your money into funds only you can open. Put a name on one, and someday it can be theirs. On Stellar’s test network.",
 };
-export const viewport: Viewport = { themeColor: "#07070b" };
+export const viewport: Viewport = { themeColor: "#08090a" };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
@@ -23,25 +24,21 @@ export default function RootLayout({ children }: { children: ReactNode }) {
       <body>
         <a className="skip" href="#main">Skip to content</a>
         <header className="top">
-          <Link href="/" className="brand">LegacyX</Link>
+          <Link href="/" className="brand" aria-label="LegacyX home"><Logo /></Link>
           <nav aria-label="Main">
             <Link href="/#how" className="nav-extra">How it works</Link>
-            <Link href="/plan" className="nav-cta">My plan</Link>
+            <Link href="/plan" className="button primary">Open my plan</Link>
           </nav>
         </header>
         <main id="main">{children}</main>
         <footer className="foot">
-          <div className="foot-main">
-            <Link href="/" className="brand">LegacyX</Link>
-            <nav aria-label="Footer" className="foot-links">
-              <Link href="/#how">How it works</Link>
-              <Link href="/plan">My plan</Link>
-              <Link href="/find">For beneficiaries and lawyers</Link>
-            </nav>
-          </div>
-          <div className="foot-base">
-            <p>© 2026 LegacyX</p>
-          </div>
+          <p>© 2026 LegacyX</p>
+          <nav aria-label="Footer">
+            <Link href="/#how">How it works</Link>
+            <Link href="/money">Plan my money</Link>
+            <Link href="/plan">My plan</Link>
+            <Link href="/find">For beneficiaries and lawyers</Link>
+          </nav>
         </footer>
       </body>
     </html>

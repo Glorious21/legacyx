@@ -83,6 +83,8 @@ test("the owner spends, signs in again, and stops the plan", async ({ browser })
   await button(owner, "Send").click();
   await done(owner, "Sent 0.25");
   await expect(owner.getByTestId("balance")).toHaveText(/^0\.75 /);
+  // The card in the wallet agrees, without waiting for its regular refresh.
+  await expect(potButton(owner, "Main fund")).toContainText("0.75", { timeout: 12_000 });
   await picture(owner, "dashboard");
   await owner.setViewportSize({ width: 1280, height: 900 });
   await picture(owner, "dashboard-wide");
@@ -308,31 +310,51 @@ test("a backup passkey opens every pot without the first device", async ({ brows
 });
 
 test("an owner splits an income between funds before making any plan", async ({ browser }) => {
-  const owner = await openOwner(browser);
-  await addTestMoney(owner);
-  await owner.getByLabel("Name this fund").fill("Rent");
-  await button(owner, "Make this fund").click();
-  await expect(potButton(owner, "Rent")).toHaveAttribute("aria-current", "true");
-
+  const owner = await person(browser);
+  await owner.goto("/money");
   const planner = owner.getByTestId("budget");
-  await expect(planner.getByText("which has 1.00")).toBeVisible();
+  await press(owner, "Create my account", planner);
+  await addTestMoney(owner);
+  await expect(planner.getByText("which has 1.00")).toBeVisible({ timeout: 12_000 });
+
+  // Choosing a fund only drafts it. A second tap takes it back.
+  const quick = (name: string) => planner.getByRole("group", { name: "Quick funds" }).getByRole("button", { name });
+  for (const name of ["Rent", "Food", "Savings"]) await quick(name).click();
+  await quick("Savings").click();
+  await expect(quick("Savings")).toHaveAttribute("aria-pressed", "false");
+  await expect(planner.getByText("Not made yet")).toHaveCount(2);
+
   await planner.getByLabel("Your salary or income").fill("1");
   const share = planner.getByLabel("Rent: percent of your income");
   await share.fill("140");
   await expect(planner.getByText("Use whole percentages from 0 to 100.")).toBeVisible();
+  await expect(button(owner, "Make these 2 funds")).toBeDisabled();
+  await share.fill("35");
+  await button(owner, "More for Rent").click();
+  await button(owner, "More for Food").click();
+  await expect(planner.getByText(/55% · 0\.55/)).toBeVisible();
   await expect(button(owner, /^Move /)).toHaveCount(0);
-  await share.fill("40");
-  await expect(planner.getByText(/60% · 0\.60/)).toBeVisible();
-  await picture(owner, "budget");
+  await picture(owner, "money-draft");
+
+  await press(owner, "Make these 2 funds", planner.getByText("Your funds are ready."));
+  await expect(planner.getByText("Not made yet")).toHaveCount(0);
   await button(owner, /^Move 0\.40/).click();
   await done(owner, /Moved 0\.40 .* into Rent/);
-  await expect(owner.getByTestId("balance")).toHaveText(/^0\.40 /);
+  await expect(planner.getByText(/^Has 0\.40/)).toBeVisible();
+  await picture(owner, "budget");
+  await owner.setViewportSize({ width: 1280, height: 900 });
+  await picture(owner, "budget-wide");
 
   // A reload remembers the move, so the same income can't be moved twice by mistake.
   await owner.reload();
   await expect(planner.getByText(/^Moved 0\.40/)).toBeVisible();
-  await expect(button(owner, /^Move /)).toHaveCount(0);
+  await expect(button(owner, /^Move 0\.40/)).toHaveCount(0);
   await button(owner, "Plan your next income").click();
   await expect(share).toHaveValue("40");
   await expect(planner.getByLabel("Your salary or income")).toHaveValue("");
+
+  // The new fund's link opens it, ready for a beneficiary.
+  await owner.getByRole("link", { name: "Choose who receives Rent" }).click();
+  await expect(potButton(owner, "Rent")).toHaveAttribute("aria-current", "true");
+  await expect(owner.getByRole("heading", { name: "Make your plan" })).toBeVisible();
 });

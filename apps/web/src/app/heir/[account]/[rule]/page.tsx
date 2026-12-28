@@ -1,6 +1,7 @@
 "use client";
 import { useState } from "react";
 import { useAction, useNow, usePlan } from "@/components/hooks";
+import { FundCard } from "@/components/cards/FundCard";
 import { Confetti } from "@/components/Confetti";
 import { HeirMoney } from "@/components/HeirMoney";
 import { LetterReader } from "@/components/LetterReader";
@@ -57,7 +58,7 @@ export default function HeirPage() {
       <div className="page narrow">
         <section className="state received">
           <Confetti />
-          <p className="received-mark" aria-hidden="true">✓</p>
+          <div className="received-card" aria-hidden="true"><FundCard metal="gold" name="Yours" amount={amount(received)} /></div>
           <h1>You received {amount(received)}</h1>
           <p>It’s in your own account now. Only your passkey can move it.</p>
         </section>

@@ -1,48 +1,34 @@
 "use client";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import Link from "next/link";
+import { useEffect, useMemo, useState } from "react";
 import { StrKey } from "@stellar/stellar-sdk";
 import { PotPlan } from "@/components/PotPlan";
-import { BudgetPlanner } from "@/components/BudgetPlanner";
 import { BackupPasskeys } from "@/components/BackupPasskeys";
-import { NewPot, PotList, potName, type PotNames } from "@/components/Pots";
+import { CardFan } from "@/components/cards/FundCard";
+import { NewPot, PotList, potName } from "@/components/Pots";
 import { SignIn } from "@/components/SignIn";
 import { Button, ErrorNote, Loading } from "@/components/ui";
+import { useFunds } from "@/components/useFunds";
 import type { Session } from "@/lib/passkey";
-import { loadPots, type Pot } from "@/lib/pots";
-import { loadPotNames, loadSaved, savePotNames, saveSession } from "@/lib/saved";
+import { loadPots } from "@/lib/pots";
+import { loadSaved, saveSession } from "@/lib/saved";
 
 export default function PlanPage() {
   /** undefined while loading */
   const [session, setSession] = useState<Session | null>();
   const [selected, setSelected] = useState("");
-  const [pots, setPots] = useState<Pot[]>([]);
-  const [names, setNames] = useState<PotNames>({});
+  const { pots, names, refresh, changed, rename } = useFunds(session);
   /** The pot an email linked to, until it is found. */
   const [wanted, setWanted] = useState("");
   const [linkError, setLinkError] = useState<string | null>(null);
 
   useEffect(() => {
     const saved = loadSaved("owner");
-    setNames(loadPotNames());
     const linked = location.hash.slice(1);
     if (StrKey.isValidContract(linked)) setWanted(linked);
     setSelected(saved?.account ?? "");
     setSession(saved);
   }, []);
-
-  const refresh = useCallback(async () => {
-    if (!session) return;
-    // The open pot loads and reports errors by itself, so a failure here keeps the last list.
-    const found = await loadPots(session).catch(() => null);
-    if (found) setPots(found);
-  }, [session]);
-  useEffect(() => {
-    void refresh();
-    const timer = setInterval(() => {
-      if (document.visibilityState === "visible") void refresh();
-    }, 15_000);
-    return () => clearInterval(timer);
-  }, [refresh]);
 
   // Until the linked pot is open, nothing else is shown: a check-in on another pot wouldn't cancel its claim.
   useEffect(() => {
@@ -67,53 +53,60 @@ export default function PlanPage() {
 
   const signIn = (next: Session) => {
     saveSession("owner", next);
-    setPots([]);
     setSelected(next.account);
     setSession(next);
   };
   const signOut = () => {
     saveSession("owner", null);
-    setPots([]);
     setSession(null);
   };
 
   if (session === undefined) return <div className="page"><Loading /></div>;
   if (session === null || open === null) {
     return (
-      <div className="page narrow">
-        <h1>Open your account</h1>
-        <p>
-          Your phone or computer will save a passkey, which you unlock with your fingerprint, face
-          or screen lock. That passkey is the only key to your money, so use a device that backs it up.
-        </p>
-        <SignIn onSession={signIn} allowCreate />
+      <div className="page welcome">
+        <div className="stack">
+          <h1>Open your account</h1>
+          <p>
+            Your phone or computer will save a passkey, which you unlock with your fingerprint, face
+            or screen lock. That passkey is the only key to your money, so use a device that backs it up.
+          </p>
+          <SignIn onSession={signIn} allowCreate />
+        </div>
+        <CardFan />
       </div>
     );
   }
   if (wanted) return <div className="page"><Loading label="Opening the fund in your link…" /></div>;
   const others = pots.filter((pot) => pot.account !== selected);
   return (
-    <div className="page">
-      <ErrorNote>{linkError}</ErrorNote>
-      {pots.length > 1 && <PotList pots={pots} names={names} selected={selected} onSelect={setSelected} />}
-      <PotPlan key={selected} session={open} draftKey={selected === session.account ? "" : selected}
-        shortcuts={others.map((pot) => ({ name: potName(names, pot), account: pot.account }))}
-        onChanged={refresh} />
-      {pots.length > 0 && <BudgetPlanner session={session} pots={pots} names={names} onChanged={refresh} />}
-      <div className="columns">
+    <div className="page app">
+      {pots.length > 0
+        ? <PotList pots={pots} names={names} selected={selected} onSelect={setSelected} />
+        : <div className="wallet"><Loading label="Loading your funds…" /></div>}
+      <div className="open-fund">
+        <ErrorNote>{linkError}</ErrorNote>
+        <PotPlan key={selected} session={open} draftKey={selected === session.account ? "" : selected}
+          shortcuts={others.map((pot) => ({ name: potName(names, pot), account: pot.account }))}
+          onChanged={changed} />
         {pots.length > 0 && (
-          <NewPot session={session} count={pots.length} onMade={(account, name) => {
-            const next = { ...names, [account]: name };
-            savePotNames(next);
-            setNames(next);
-            setSelected(account);
-            void refresh();
-            window.scrollTo(0, 0);
-          }} />
+          <>
+            <section className="block">
+              <h2>Plan your income</h2>
+              <p>Split your next payday between your funds, and make new ones for rent, food or savings.</p>
+              <Link href="/money" className="button plain">Plan my money</Link>
+            </section>
+            <NewPot session={session} count={pots.length} onMade={(account, name) => {
+              rename(account, name);
+              setSelected(account);
+              void refresh();
+              window.scrollTo(0, 0);
+            }} />
+            <BackupPasskeys session={session} pots={pots} onChanged={changed} />
+          </>
         )}
-        {pots.length > 0 && <BackupPasskeys session={session} pots={pots} onChanged={refresh} />}
+        <div className="page-end"><Button kind="plain" onClick={signOut}>Sign out on this device</Button></div>
       </div>
-      <div className="page-end"><Button kind="plain" onClick={signOut}>Sign out on this device</Button></div>
     </div>
   );
 }
