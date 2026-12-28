@@ -39,17 +39,22 @@ export function isKeyData(hex: string): boolean {
 export const passkeySigner = (keyData: Uint8Array): ScVal =>
   vec([sym("External"), addr(VERIFIER), bytes(keyData)]);
 
-export const accountSalt = (credentialId: Uint8Array): Bytes => sha256(credentialId);
+/** The highest pot number. The main account is pot 0. */
+export const MAX_POT = 5;
 
-/** A passkey always leads to the same account, so nothing else has to be remembered. */
-export function accountAddress(credentialId: Uint8Array, deployer: string): string {
+/** Pot 0 must stay the plain hash: accounts people already have depend on it. */
+export const accountSalt = (credentialId: Uint8Array, pot = 0): Bytes =>
+  sha256(pot === 0 ? credentialId : concat(credentialId, utf8(`|legacyx-pot|${pot}`)));
+
+/** A passkey always leads to the same accounts, so nothing else has to be remembered. */
+export function accountAddress(credentialId: Uint8Array, deployer: string, pot = 0): string {
   const preimage = xdr.HashIdPreimage.envelopeTypeContractId(
     new xdr.HashIdPreimageContractId({
       networkId: sha256(utf8(NETWORK)),
       contractIdPreimage: xdr.ContractIdPreimage.contractIdPreimageFromAddress(
         new xdr.ContractIdPreimageFromAddress({
           address: new Address(deployer).toScAddress(),
-          salt: accountSalt(credentialId),
+          salt: accountSalt(credentialId, pot),
         }),
       ),
     }),

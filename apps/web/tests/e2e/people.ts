@@ -76,16 +76,26 @@ export async function startDemoPlan(owner: Page): Promise<void> {
   await stage(owner, "active");
 }
 
+export const potButton = (owner: Page, name: string) =>
+  owner.getByRole("navigation", { name: "Your pots" }).getByRole("button", { name });
+export async function openPot(owner: Page, name: string): Promise<void> {
+  await potButton(owner, name).click();
+  await expect(potButton(owner, name)).toHaveAttribute("aria-current", "true");
+}
+
 /** Shorter than the page offers, so tests that must wait out the timers stay quick. */
-export async function startQuickPlan(owner: Page): Promise<void> {
+export async function startQuickPlan(owner: Page, pot?: string): Promise<void> {
   await owner.evaluate(() => {
-    const draft = JSON.parse(localStorage.getItem("legacyx.draft")!) as object;
     const day = 86_400;
-    localStorage.setItem("legacyx.draft", JSON.stringify({
-      ...draft, silenceDays: 30 / day, challengeDays: 20 / day, fallbackDays: 300 / day,
-    }));
+    for (const key of Object.keys(localStorage).filter((name) => name.startsWith("legacyx.draft"))) {
+      const draft = JSON.parse(localStorage.getItem(key)!) as object;
+      localStorage.setItem(key, JSON.stringify({
+        ...draft, silenceDays: 30 / day, challengeDays: 20 / day, fallbackDays: 300 / day,
+      }));
+    }
   });
   await owner.reload();
+  if (pot) await openPot(owner, pot);
   await button(owner, "Start the plan").click();
   await stage(owner, "active");
 }

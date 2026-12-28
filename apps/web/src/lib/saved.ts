@@ -35,5 +35,9 @@ const write = (key: string, value: unknown) =>
 
 export const loadSaved = (role: Role) => readJson<Session>(`legacyx.${role}`);
 export const saveSession = (role: Role, session: Session | null) => write(`legacyx.${role}`, session);
-export const loadDraft = () => ({ ...EMPTY_DRAFT, ...readJson<Partial<Draft>>("legacyx.draft") });
-export const saveDraft = (draft: Draft | null) => write("legacyx.draft", draft);
+/** `pot` is the pot's account, or empty for the main one. */
+const draftName = (pot: string) => (pot ? `legacyx.draft.${pot}` : "legacyx.draft");
+export const loadDraft = (pot: string) => ({ ...EMPTY_DRAFT, ...readJson<Partial<Draft>>(draftName(pot)) });
+export const saveDraft = (draft: Draft, pot: string) => write(draftName(pot), draft);
+export const loadPotNames = () => readJson<Record<string, string>>("legacyx.pots") ?? {};
+export const savePotNames = (names: Record<string, string>) => write("legacyx.pots", names);

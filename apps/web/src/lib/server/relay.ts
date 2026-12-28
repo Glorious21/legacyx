@@ -128,16 +128,16 @@ async function accountExists(account: string): Promise<boolean> {
   }
 }
 
-export async function deployAccount(keyDataHex: string): Promise<{ account: string }> {
+export async function deployAccount(keyDataHex: string, pot = 0): Promise<{ account: string }> {
   const keyData = fromHex(keyDataHex);
   const credentialId = credentialIdOf(keyData);
   const deployer = relayer().publicKey();
-  const account = accountAddress(credentialId, deployer);
+  const account = accountAddress(credentialId, deployer, pot);
   if (!(await accountExists(account))) {
     await send(Operation.createCustomContract({
       address: new Address(deployer),
       wasmHash: accountWasmHash(),
-      salt: accountSalt(credentialId),
+      salt: accountSalt(credentialId, pot),
       constructorArgs: [vec([passkeySigner(keyData)]), map([])],
       source: deployer,
     }), ourOwnCall);

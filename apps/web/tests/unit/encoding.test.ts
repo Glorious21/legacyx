@@ -3,7 +3,7 @@ import { Address, Keypair, Networks, Operation, hash, xdr } from "@stellar/stell
 import { describe, expect, it } from "vitest";
 import { fromHex, toHex } from "@/lib/bytes";
 import {
-  accountAddress, credentialIdOf, isKeyData, keyDataFrom, rawSignature, struct, u32, verificationCode,
+  accountAddress, credentialIdOf, isKeyData, keyDataFrom, MAX_POT, rawSignature, struct, u32, verificationCode,
 } from "@/lib/encoding";
 
 const point = new Uint8Array(65).fill(7);
@@ -61,6 +61,11 @@ describe("accountAddress", () => {
   });
   it("differs for a different passkey", () =>
     expect(accountAddress(id, deployer)).not.toBe(accountAddress(new Uint8Array(16), deployer)));
+  it("gives each pot its own account and leaves the main one where it was", () => {
+    const pots = Array.from({ length: MAX_POT + 1 }, (_, pot) => accountAddress(id, deployer, pot));
+    expect(new Set(pots).size).toBe(MAX_POT + 1);
+    expect(pots[0]).toBe(accountAddress(id, deployer));
+  });
 });
 
 describe("verificationCode", () => {

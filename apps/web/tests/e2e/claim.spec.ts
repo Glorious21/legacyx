@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 import {
-  addTestMoney, button, done, invite, openMyPage, openOwner, picture, stage, startDemoPlan, startQuickPlan,
+  addTestMoney, button, done, invite, openMyPage, openOwner, openPot, picture, potButton, stage, startDemoPlan, startQuickPlan,
 } from "./people";
 
 test("with a lawyer: the heir receives the money without paying a fee", async ({ browser }) => {
@@ -133,4 +133,51 @@ test("the lock date holds after the waiting period ends", async ({ browser }) =>
   await stage(heir, "waiting");
   await expect(heir.getByText(/the money can move in \d+ days?/)).toBeVisible();
   await expect(button(heir, /Receive/)).toHaveCount(0);
+});
+
+test("each pot has its own money, heir and claim", async ({ browser }) => {
+  const owner = await openOwner(browser);
+  await addTestMoney(owner);
+  await expect(owner.getByTestId("balance")).toHaveText(/^1\.00 /);
+  const spouse = await invite(browser, owner, "heir", "Ada");
+  await startDemoPlan(owner);
+  await openMyPage(spouse);
+
+  await owner.getByLabel("Name this pot").fill("School fees");
+  await button(owner, "Make this pot").click();
+  await expect(owner.getByRole("heading", { name: "Make your plan" })).toBeVisible();
+  await expect(owner.getByTestId("balance")).toHaveText(/^0\.00 /);
+  const child = await invite(browser, owner, "heir", "Tobi");
+
+  // Move part of the main pot across, then start the new pot's plan.
+  await openPot(owner, "Main pot");
+  await owner.getByText("Send money", { exact: true }).click();
+  await button(owner, "To School fees").click();
+  await owner.getByLabel("Amount").fill("0.4");
+  await button(owner, "Send").click();
+  await done(owner, "Sent 0.40");
+  await openPot(owner, "School fees");
+  await expect(owner.getByTestId("balance")).toHaveText(/^0\.40 /);
+  await startQuickPlan(owner, "School fees");
+  await openMyPage(child);
+
+  await button(child, "Start the claim").click();
+  await done(child, "The claim has started.");
+  await expect(potButton(owner, "School fees")).toContainText("Someone started a claim");
+  await picture(owner, "pots");
+  await button(child, /^Receive 0\.40/).click();
+  await done(child, "The money is in your account.");
+  await openPot(owner, "Main pot");
+  await expect(owner.getByTestId("balance")).toHaveText(/^0\.60 /);
+
+  // Tobi's passkey is no use on the other pot.
+  await child.goto(spouse.url());
+  await expect(child.getByText("isn’t the one in this plan")).toBeVisible();
+  await expect(button(child, /Receive/)).toHaveCount(0);
+
+  // A new device finds every pot from the passkey alone.
+  await button(owner, "Sign out on this device").click();
+  await button(owner, "Use a passkey I already have").click();
+  await expect(potButton(owner, "Main pot")).toBeVisible();
+  await expect(potButton(owner, "School fees")).toBeVisible();
 });

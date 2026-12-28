@@ -139,6 +139,12 @@ type RawRule = { id: number; policies: string[]; signers: [string, string, Uint8
 const getRule = (account: string, id: number): Promise<RawRule> =>
   read<RawRule>({ contract: account, method: "get_context_rule", args: [u32(id)] });
 
+export const accountExists = (account: string): Promise<boolean> =>
+  getRule(account, OWNER_RULE).then(() => true, (err: unknown) => {
+    if (err instanceof ChainError) return false;
+    throw err;
+  });
+
 /** Rebuilds a session from the chain, for someone signing in on a new device. */
 export async function loadSession(account: string): Promise<Session> {
   const missing = "No LegacyX account uses this passkey. Create one, or try another passkey.";

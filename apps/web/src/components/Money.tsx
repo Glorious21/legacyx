@@ -9,9 +9,11 @@ import type { Session } from "@/lib/passkey";
 import { useAction } from "./hooks";
 import { Button, ErrorNote, OutcomeNote, type Outcome } from "./ui";
 
-type Props = { session: Session; balance: bigint | null; onChanged: () => void };
+/** Another pot of the owner's, to move money to. */
+export type Shortcut = { name: string; account: string };
+type Props = { session: Session; balance: bigint | null; shortcuts: Shortcut[]; onChanged: () => void };
 
-export function Money({ session, balance, onChanged }: Props) {
+export function Money({ session, balance, shortcuts, onChanged }: Props) {
   const [to, setTo] = useState("");
   const [text, setText] = useState("");
   const [outcome, setOutcome] = useState<Outcome>(null);
@@ -52,6 +54,13 @@ export function Money({ session, balance, onChanged }: Props) {
           <label className="field">Send to
             <input value={to} autoComplete="off" spellCheck={false} onChange={(e) => setTo(e.target.value)} />
           </label>
+          {shortcuts.length > 0 && (
+            <div className="row">
+              {shortcuts.map(({ name, account }) => (
+                <Button key={account} kind="plain" onClick={() => setTo(account)}>To {name}</Button>
+              ))}
+            </div>
+          )}
           <label className="field">Amount
             <input value={text} inputMode="decimal" onChange={(e) => setText(e.target.value)} />
           </label>

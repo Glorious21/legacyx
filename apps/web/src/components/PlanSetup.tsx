@@ -69,7 +69,7 @@ export function PlanSetup({ session, draft, onDraft, onCreated }: Props) {
         <li>
           <h2>Choose your heir</h2>
           <InvitePerson role="heir" invited={draft.heir} onChange={(heir) => onDraft({ heir })}
-            check={(person) => person.account === session.account
+            check={(person) => person.keyData === session.keyData
               ? "That’s your own account. Your heir needs to open the link on their own phone." : null} />
         </li>
         <li>
@@ -83,7 +83,7 @@ export function PlanSetup({ session, draft, onDraft, onCreated }: Props) {
             <InvitePerson role="lawyer" invited={draft.lawyer} onChange={(lawyer) => onDraft({ lawyer })}
               check={(person) => person.account === draft.heir?.confirmed?.account
                 ? "This is the same account as your heir. Choose someone else."
-                : person.account === session.account ? "That’s your own account. Choose someone else." : null} />
+                : person.keyData === session.keyData ? "That’s your own account. Choose someone else." : null} />
           )}
         </li>
         <li>

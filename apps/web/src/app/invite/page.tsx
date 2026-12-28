@@ -39,9 +39,9 @@ export default function InvitePage() {
     return () => clearInterval(timer);
   }, [refresh, finished]);
 
-  const join = () => run("join", async () => {
+  const join = (saved: Session | null) => run("join", async () => {
     if (!view) return;
-    const session = await openAccount(view.role === "heir" ? "LegacyX heir" : "LegacyX lawyer");
+    const session = saved ?? await openAccount(view.role === "heir" ? "LegacyX heir" : "LegacyX lawyer");
     const next = await invites.accept(token, session.keyData);
     saveSession(view.role, session);
     setMine(session);
@@ -111,7 +111,13 @@ export default function InvitePage() {
       </p>
       <p>Your phone will save a passkey for this, unlocked with your fingerprint, face or screen lock.</p>
       <ErrorNote>{error ?? loadError}</ErrorNote>
-      <Button onClick={join} working={busy && "Setting you up…"}>Accept with a passkey</Button>
+      <Button onClick={() => join(null)} working={busy && "Setting you up…"}>Accept with a passkey</Button>
+      {mine && (
+        <>
+          <p>Someone already accepted an invite in this browser. If that was you, you can use the same passkey for both.</p>
+          <Button kind="plain" onClick={() => join(mine)} disabled={busy !== null}>Use the one I already have</Button>
+        </>
+      )}
     </div>
   );
 }

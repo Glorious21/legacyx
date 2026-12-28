@@ -9,7 +9,7 @@ import type { Draft } from "@/lib/saved";
 import { stageOf, type Stage } from "@/lib/stage";
 import { useAction, useNow, usePlan } from "./hooks";
 import { InvitePerson } from "./InvitePerson";
-import { Money } from "./Money";
+import { Money, type Shortcut } from "./Money";
 import { PlanProgress } from "./PlanProgress";
 import { Reminders } from "./Reminders";
 import { Button, ErrorNote, OutcomeNote, ShareLink, type Outcome } from "./ui";
@@ -21,6 +21,9 @@ type Props = {
   started: Outcome;
   onDraft: (change: Partial<Draft>) => void;
   onRemoved: () => void;
+  shortcuts: Shortcut[];
+  /** Something about this pot changed on Stellar. */
+  onChanged: () => void;
 };
 
 function headline(stage: Stage, status: Status, now: number): { title: string; text: string } {
@@ -44,7 +47,7 @@ function headline(stage: Stage, status: Status, now: number): { title: string; t
   }
 }
 
-export function Dashboard({ session, plan, draft, started, onDraft, onRemoved }: Props) {
+export function Dashboard({ session, plan, draft, started, onDraft, onRemoved, shortcuts, onChanged }: Props) {
   const { data, error: loadError, refresh } = usePlan(plan);
   const now = useNow();
   const { busy, error, run } = useAction();
@@ -66,6 +69,7 @@ export function Dashboard({ session, plan, draft, started, onDraft, onRemoved }:
     run(name, async () => {
       const { hash } = await job();
       setOutcome({ text: done, hash });
+      onChanged();
       await refresh();
     });
   const saveLawyer = () => act("lawyer", "Your lawyer was added. This also counted as a check-in.", async () => {
@@ -98,7 +102,8 @@ export function Dashboard({ session, plan, draft, started, onDraft, onRemoved }:
       <ErrorNote>{error ?? loadError}</ErrorNote>
       <OutcomeNote outcome={outcome} />
       <div className="columns">
-        <Money session={session} balance={balance} onChanged={refresh} />
+        <Money session={session} balance={balance} shortcuts={shortcuts}
+          onChanged={() => { void refresh(); onChanged(); }} />
         <section className="block">
           <h2>Your people</h2>
           <h3>{draft.heir?.name ?? "Your heir"}</h3>
@@ -113,7 +118,7 @@ export function Dashboard({ session, plan, draft, started, onDraft, onRemoved }:
           {changingLawyer ? (
             <>
               <InvitePerson role="lawyer" invited={draft.lawyer} onChange={(lawyer) => onDraft({ lawyer })}
-                check={(person) => person.account === session.account
+                check={(person) => person.keyData === session.keyData
                   ? "That’s your own account. Choose someone else."
                   : person.account === draft.heir?.confirmed?.account || person.keyData === status.heirKey
                     ? "This is the same account as your heir. Choose someone else." : null} />
