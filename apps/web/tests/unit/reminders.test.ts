@@ -118,6 +118,7 @@ describe("a claim alert", () => {
     status = () => (++reads < 3 ? planStatus() : claimed());
     await alertClaim(on, plan);
     expect(mails.map((mail) => mail.subject)).toEqual(["Someone started a claim on your LegacyX plan"]);
+    expect(mails[0]?.text).toContain(`${ORIGIN}/plan#${plan.account}\n`);
     expect((await checkEveryPlan(on)).sent).toBe(0);
   });
 

@@ -40,12 +40,27 @@ transaction hash. Each one was matched to the policy's own error code.
   - Backup added: `e3561aea900de3ae3446ef90e03751033c2c7b99203b272b55076e2c5821bd38`
   - Check-in signed by the backup alone: `ab4d9908c327bb59fd1beeaa8b456e6d40855df0e969d4d4d7bffcad6071529a`
 
+## Built and tested locally, not on the live site
+
+On the local branch `fix/product-review`. All 18 browser tests pass there on testnet, with 140 unit tests.
+
+- Email links open the pot they are about
+- The heir and the lawyer can't be the same account, whichever is confirmed first
+- Lock dates must be in the future and within 30 years
+- `/find` shows an heir or lawyer their plans from the passkey alone
+- An heir can send the money on from the page where they received it
+- A warning on the plan page while reminders are off
+- A content security policy
+- A higher network fee bid, so transactions aren't left waiting when testnet is busy
+
 ## Not proven yet
 
 - A backup passkey made and used on real devices
 - The email sent as soon as a claim starts arriving in a real inbox. It is live, but was tested only
   with a stand-in for the email provider
 - Pots and letters on a real phone
+- USDC from Base arriving. It is built on `feat/bring-usdc`, and no real transfer has been made
+- A claim after months of silence, once Stellar has archived the plan's data
 - The daily check sending a reminder by itself. The reminder above came from "Run check now"
 
 

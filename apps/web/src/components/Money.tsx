@@ -11,9 +11,9 @@ import { Button, ErrorNote, OutcomeNote, type Outcome } from "./ui";
 
 /** Another pot of the owner's, to move money to. */
 export type Shortcut = { name: string; account: string };
-type Props = { session: Session; balance: bigint | null; shortcuts: Shortcut[]; onChanged: () => void };
+type Props = { session: Session; balance: bigint | null; shortcuts: Shortcut[]; onChanged: () => void; /** An heir has no check-in, and nothing to try out. */ forHeir?: boolean };
 
-export function Money({ session, balance, shortcuts, onChanged }: Props) {
+export function Money({ session, balance, shortcuts, onChanged, forHeir = false }: Props) {
   const [to, setTo] = useState("");
   const [text, setText] = useState("");
   const [outcome, setOutcome] = useState<Outcome>(null);
@@ -44,13 +44,15 @@ export function Money({ session, balance, shortcuts, onChanged }: Props) {
       <p className="balance" data-testid="balance">{balance === null ? "Checking…" : amount(balance)}</p>
       <ErrorNote>{error}</ErrorNote>
       <OutcomeNote outcome={outcome} />
-      <Button kind="plain" onClick={getFunds} disabled={busy !== null} working={busy === "funds" && "Adding…"}>
-        Add {TOKEN_LABEL} to try this out
-      </Button>
+      {!forHeir && (
+        <Button kind="plain" onClick={getFunds} disabled={busy !== null} working={busy === "funds" && "Adding…"}>
+          Add {TOKEN_LABEL} to try this out
+        </Button>
+      )}
       <details>
         <summary>Send money</summary>
         <div className="stack">
-          <p className="hint">Sending money does not count as a check-in.</p>
+          {!forHeir && <p className="hint">Sending money does not count as a check-in.</p>}
           <label className="field">Send to
             <input value={to} autoComplete="off" spellCheck={false} onChange={(e) => setTo(e.target.value)} />
           </label>

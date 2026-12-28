@@ -84,6 +84,9 @@ export default function Home() {
             Anyone who can unlock that device can spend your money, so keep it somewhere safe.
           </p>
           <p>
+            <strong>If your heir loses their link</strong>, they can <Link href="/find">find the plan with their passkey</Link>.
+          </p>
+          <p>
             <strong>If your heir loses their phone</strong> and has no backup, stop your plan and make a new one with a new
             link. You can only do this while you still have your own passkey.
           </p>

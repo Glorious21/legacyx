@@ -32,6 +32,12 @@
   the daily check. The alert runs after the claim is answered, so email can't hold up a claim.
 - **Letters are encrypted by the server, not for the heir's key.** Passkeys can't decrypt, and a
   secret the heir must keep for years is easily lost. The cost is that the operator can read them.
+- **Finding a plan needs no signature.** `/find` asks our server which plans invited an account. Stellar
+  already shows everyone who a plan names, so a second passkey prompt would protect nothing. The page
+  then checks every answer against Stellar.
+- **We bid 10,000 for a place in a ledger, not the minimum 100.** During a busy spell on 28 Dec 2026, seven
+  browser tests timed out waiting for transactions. With the higher bid the same tests passed. It
+  is a cap of 0.001 XLM, and quiet ledgers charge less.
 - **Changing the heir means stopping the plan and making a new one.** The policy reads the heir
   from the account rule, so the two can never disagree.
 - **Pushing to GitHub doesn't deploy.** The site is deployed from `apps/web` with the Vercel CLI after the

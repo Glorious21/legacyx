@@ -36,6 +36,21 @@ test("with a lawyer: the heir receives the money without paying a fee", async ({
   await expect(heir.getByRole("heading", { name: /You received 1\.00/ })).toBeVisible();
   await done(heir, "The money is in your account.");
   await picture(heir, "heir-received");
+
+  // The money is really theirs: they can send it on from the same page.
+  await heir.getByText("Send money", { exact: true }).click();
+  await heir.getByLabel("Send to").fill(new URL(heir.url()).pathname.split("/")[2]!);
+  await heir.getByLabel("Amount").fill("0.25");
+  await button(heir, "Send").click();
+  await done(heir, "Sent 0.25");
+  await expect(heir.getByTestId("balance")).toHaveText(/^0\.75 /);
+
+  // Someone who lost their link needs only the passkey, and nothing saved in the browser.
+  await lawyer.evaluate(() => localStorage.clear());
+  await lawyer.goto("/find");
+  await button(lawyer, "Use a passkey I already have").click();
+  await lawyer.getByRole("link", { name: /You’re the lawyer/ }).click();
+  await expect(lawyer.getByRole("heading", { name: "You’ve confirmed" })).toBeVisible();
 });
 
 test("the owner cancels a claim by checking in", async ({ browser }) => {
@@ -165,6 +180,12 @@ test("each pot has its own money, heir and claim", async ({ browser }) => {
   await done(child, "The claim has started.");
   await expect(potButton(owner, "School fees")).toContainText("Someone started a claim");
   await picture(owner, "pots");
+  // The link in a claim email opens the pot being claimed, not the main one.
+  const claimed = new URL(child.url()).pathname.split("/")[2]!;
+  await owner.goto("/");
+  await owner.goto(`/plan#${claimed}`);
+  await expect(potButton(owner, "School fees")).toHaveAttribute("aria-current", "true");
+  await stage(owner, "waiting");
   await button(child, /^Receive 0\.40/).click();
   await done(child, "The money is in your account.");
   await openPot(owner, "Main pot");

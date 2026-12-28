@@ -85,7 +85,7 @@ export default function InvitePage() {
             : "There is nothing to do now. If you’re ever asked to confirm, you’ll do it on the page below."}
         </p>
         <Link className="button primary" href={`/${view.role}/${view.plan.account}/${view.plan.ruleId}`}>Open my page</Link>
-        <p className="hint">Save that page somewhere you’ll find it in a few years.</p>
+        <p className="hint">Save that page somewhere you’ll find it in a few years. If you lose it, your passkey can find it again at {location.host}/find.</p>
       </div>
     );
   }

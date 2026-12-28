@@ -5,6 +5,7 @@ import { checkIn, removePlan, setLawyer, type Status } from "@/lib/chain";
 import { dateTime, duration, shortAddress } from "@/lib/format";
 import type { PlanRef } from "@/lib/invite-types";
 import type { Session } from "@/lib/passkey";
+import { personProblem } from "@/lib/plan-checks";
 import type { Draft } from "@/lib/saved";
 import { stageOf, type Stage } from "@/lib/stage";
 import { useAction, useNow, usePlan } from "./hooks";
@@ -119,10 +120,9 @@ export function Dashboard({ session, plan, draft, started, onDraft, onRemoved, s
           {changingLawyer ? (
             <>
               <InvitePerson role="lawyer" invited={draft.lawyer} onChange={(lawyer) => onDraft({ lawyer })}
-                check={(person) => person.keyData === session.keyData
-                  ? "That’s your own account. Choose someone else."
-                  : person.account === draft.heir?.confirmed?.account || person.keyData === status.heirKey
-                    ? "This is the same account as your heir. Choose someone else." : null} />
+                check={(person) => personProblem("lawyer", person, {
+                  ownerKey: session.keyData, heirAccount: draft.heir?.confirmed?.account, heirKey: status.heirKey,
+                })} />
               <div className="row">
                 {nextLawyer && (
                   <Button onClick={saveLawyer} disabled={busy !== null} working={busy === "lawyer" && "Adding…"}>Add this lawyer</Button>
@@ -151,8 +151,8 @@ export function Dashboard({ session, plan, draft, started, onDraft, onRemoved, s
           )}
         </section>
       </div>
-      <LetterEditor session={session} plan={plan} />
       <Reminders session={session} plan={plan} />
+      <LetterEditor session={session} plan={plan} />
       <section className="block">
         <h2>Change heir or stop the plan</h2>
         <p>To choose a different heir or new timing, stop this plan and make another. Your money stays in your account.</p>

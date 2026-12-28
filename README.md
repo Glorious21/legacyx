@@ -52,6 +52,13 @@ monitor can never move funds. The policy has no admin key and no upgrade functio
 
 Policy on testnet: `CDGAW4FCPHE5JIAWONDARBW6WZC643U6FN3WOZODS5FOJUMVJX4VMREM`
 
+## What this is not ready for
+
+LegacyX is a testnet prototype. Before real money it would need an independent audit, separate keys for
+each job the server does, stronger rate limits, and a test of claims after months of silence. Testnet
+itself is wiped a few times a year, which deletes every plan. The full list is in the
+[threat model](docs/THREAT_MODEL.md#limits-of-this-version).
+
 ## Run it
 
 Needs Rust 1.91 or newer with the `wasm32v1-none` target, and Stellar CLI 30.0.1.

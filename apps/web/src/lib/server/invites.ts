@@ -4,7 +4,7 @@ import { StrKey } from "@stellar/stellar-sdk";
 import { fromHex } from "../bytes";
 import { RELAYER } from "../config";
 import { accountAddress, credentialIdOf, isKeyData } from "../encoding";
-import type { InviteKind, InviteView } from "../invite-types";
+import type { InvitedPlan, InviteKind, InviteView } from "../invite-types";
 import { store, type InviteRow } from "./invite-store";
 
 export class InviteError extends Error {}
@@ -73,4 +73,18 @@ export async function completeInvite(
   }
   await store().complete(row.token_hash, text(account), Number(ruleId));
   return view({ ...row, plan_account: text(account), plan_rule: Number(ruleId) });
+}
+
+/**
+ * Plans an heir or lawyer was invited to, for someone who lost their link. It needs no proof, as
+ * Stellar already shows everyone which passkeys and accounts a plan names.
+ */
+export async function plansFor(account: unknown): Promise<InvitedPlan[]> {
+  if (!StrKey.isValidContract(text(account))) throw new InviteError("That isn't an account address.");
+  const found = new Map<string, InvitedPlan>();
+  for (const { role, plan_account, plan_rule } of await store().plansOf(text(account))) {
+    if (role === "backup" || !plan_account || plan_rule === null) continue;
+    found.set(`${role}|${plan_account}|${plan_rule}`, { role, plan: { account: plan_account, ruleId: plan_rule } });
+  }
+  return [...found.values()];
 }

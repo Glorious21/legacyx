@@ -1,6 +1,6 @@
 import "server-only";
 import {
-  type Account, Address, BASE_FEE, Keypair, Operation, TransactionBuilder, rpc, xdr,
+  type Account, Address, Keypair, Operation, TransactionBuilder, rpc, xdr,
 } from "@stellar/stellar-sdk";
 import { fromHex } from "../bytes";
 import { getBalance } from "../chain";
@@ -15,6 +15,11 @@ import { checkAuth, checkCall, RelayRefused } from "./relay-guard";
 import { BUSY, retryWhileBusy } from "./retry";
 
 const server = new rpc.Server(RPC_URL);
+/**
+ * The most we bid for a place in a ledger, 0.001 XLM. The minimum bid is left waiting whenever
+ * testnet is busy, and could make an owner's check-in miss its deadline. Quiet ledgers charge less.
+ */
+const INCLUSION_FEE = "10000";
 /** 5 XLM. Normal calls cost well under 1. */
 const MAX_FEE = 50_000_000n;
 /** Leaves time to confirm the transaction within the routes' 120 second limit. */
@@ -57,7 +62,7 @@ async function trySend(
 ): Promise<Sent | typeof BUSY> {
   const source = await openChannel(channel);
   if (!source) return BUSY;
-  const tx = new TransactionBuilder(source, { fee: BASE_FEE, networkPassphrase: NETWORK })
+  const tx = new TransactionBuilder(source, { fee: INCLUSION_FEE, networkPassphrase: NETWORK })
     .addOperation(operation)
     .setTimeout(60)
     .build();

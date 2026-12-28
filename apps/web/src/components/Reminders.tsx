@@ -49,6 +49,7 @@ export function Reminders({ session, plan }: Props) {
   return (
     <section className="block">
       <h2>Email reminders</h2>
+      {state !== "on" && <p className="note bad">Right now, nobody will warn you if someone starts a claim.</p>}
       {state === "on" && <p>Reminders are on. We’ll email you before your check-in is due, and if someone starts a claim.</p>}
       {state === "unconfirmed" && <p>Reminders are off until you open the link we emailed you.</p>}
       {form && (

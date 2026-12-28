@@ -42,6 +42,27 @@ test("the owner chooses their own times, or the demo's", async ({ browser }) => 
   for (const [label, days] of times) await expect(owner.getByLabel(label)).toHaveValue(days);
 });
 
+test("a mistyped lock date is refused", async ({ browser }) => {
+  const owner = await openOwner(browser);
+  const date = owner.getByLabel(/Lock until a date/);
+  await date.fill("2999-01-01");
+  await expect(owner.getByText("Check the year.")).toBeVisible();
+  await date.fill("2001-01-01");
+  await expect(owner.getByText("Choose a date after today")).toBeVisible();
+  await date.fill("");
+  await expect(owner.getByText("Choose a date after today")).toHaveCount(0);
+});
+
+test("a passkey with no plans, and a link for another account, say so", async ({ browser }) => {
+  const owner = await openOwner(browser);
+  await owner.goto("/find");
+  await button(owner, "Use a passkey I already have").click();
+  await expect(owner.getByText("No plan uses this passkey.")).toBeVisible();
+  await owner.goto("/plan#CDGAW4FCPHE5JIAWONDARBW6WZC643U6FN3WOZODS5FOJUMVJX4VMREM");
+  await expect(owner.getByText("is for a different account")).toBeVisible();
+  await expect(owner.getByRole("heading", { name: "Make your plan" })).toBeVisible();
+});
+
 test("a used invite gives a second person nothing", async ({ browser }) => {
   const owner = await openOwner(browser);
   await owner.getByLabel("Your heir’s name").fill("Ada");

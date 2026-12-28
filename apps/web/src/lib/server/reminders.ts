@@ -174,7 +174,8 @@ export async function checkPlan(on: Services, row: ReminderRow): Promise<"sent" 
     subject,
     text: [
       body,
-      `Check in here:\n${on.origin}/plan`,
+      // Names the pot, so an owner with several can't check in to the wrong one.
+      `Check in here:\n${on.origin}/plan#${row.plan_account}`,
       "LegacyX runs on Stellar's test network with test money.",
       `Stop these emails:\n${manageLink(on, row.id)}`,
     ].join("\n\n"),

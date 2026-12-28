@@ -1,10 +1,11 @@
 "use client";
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { StrKey } from "@stellar/stellar-sdk";
 import { PotPlan } from "@/components/PotPlan";
 import { BackupPasskeys } from "@/components/BackupPasskeys";
 import { NewPot, PotList, potName, type PotNames } from "@/components/Pots";
 import { SignIn } from "@/components/SignIn";
-import { Button } from "@/components/ui";
+import { Button, ErrorNote } from "@/components/ui";
 import type { Session } from "@/lib/passkey";
 import { loadPots, type Pot } from "@/lib/pots";
 import { loadPotNames, loadSaved, savePotNames, saveSession } from "@/lib/saved";
@@ -15,10 +16,15 @@ export default function PlanPage() {
   const [selected, setSelected] = useState("");
   const [pots, setPots] = useState<Pot[]>([]);
   const [names, setNames] = useState<PotNames>({});
+  /** The pot an email linked to, until it is found. */
+  const [wanted, setWanted] = useState("");
+  const [linkError, setLinkError] = useState<string | null>(null);
 
   useEffect(() => {
     const saved = loadSaved("owner");
     setNames(loadPotNames());
+    const linked = location.hash.slice(1);
+    if (StrKey.isValidContract(linked)) setWanted(linked);
     setSelected(saved?.account ?? "");
     setSession(saved);
   }, []);
@@ -36,6 +42,24 @@ export default function PlanPage() {
     }, 15_000);
     return () => clearInterval(timer);
   }, [refresh]);
+
+  // Until the linked pot is open, nothing else is shown: a check-in on another pot wouldn't cancel its claim.
+  useEffect(() => {
+    if (!wanted || !session) return;
+    let stopped = false;
+    const finish = (problem: string | null) => {
+      if (stopped) return;
+      if (!problem) setSelected(wanted);
+      setLinkError(problem);
+      setWanted("");
+      history.replaceState(null, "", location.pathname);
+    };
+    loadPots(session).then(
+      (found) => finish(found.some((pot) => pot.account === wanted) ? null
+        : "The link you opened is for a different account. To open that one, sign out and use its passkey."),
+      () => finish("We couldn’t open the pot in your link. Check each of your pots below."));
+    return () => { stopped = true; };
+  }, [wanted, session]);
 
   const open = useMemo<Session | null>(
     () => (session ? { ...session, account: selected } : null), [session, selected]);
@@ -65,9 +89,11 @@ export default function PlanPage() {
       </div>
     );
   }
+  if (wanted) return <div className="page"><p role="status">Opening the pot in your link…</p></div>;
   const others = pots.filter((pot) => pot.account !== selected);
   return (
     <div className="page">
+      <ErrorNote>{linkError}</ErrorNote>
       {pots.length > 1 && <PotList pots={pots} names={names} selected={selected} onSelect={setSelected} />}
       <PotPlan key={selected} session={open} draftKey={selected === session.account ? "" : selected}
         shortcuts={others.map((pot) => ({ name: potName(names, pot), account: pot.account }))}

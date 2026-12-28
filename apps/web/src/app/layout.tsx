@@ -30,6 +30,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
             LegacyX runs on Stellar’s test network with test money. It has not been audited. It is
             not a will, and a lawyer’s confirmation here is not legal proof of death.
           </p>
+          <p><Link href="/find">Chosen as an heir or lawyer? Find your plan</Link></p>
           <p><a href="https://github.com/Glorious21/legacyx">Read the code</a></p>
         </footer>
       </body>

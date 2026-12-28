@@ -11,6 +11,9 @@ export async function person(browser: Browser): Promise<Page> {
   const cdp = await context.newCDPSession(page);
   const sites: string[] = [];
   passkeySites.set(page, sites);
+  page.on("console", (message) => {
+    if (/Content Security Policy/i.test(message.text())) throw new Error(message.text());
+  });
   cdp.on("WebAuthn.credentialAdded", ({ credential }) => sites.push(credential.rpId ?? ""));
   await cdp.send("WebAuthn.enable");
   await cdp.send("WebAuthn.addVirtualAuthenticator", {

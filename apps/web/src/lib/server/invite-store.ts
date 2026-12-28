@@ -22,6 +22,8 @@ export interface InviteStore {
   /** Succeeds once per invite, and only before it expires. */
   accept(tokenHash: string, account: string, keyData: string): Promise<InviteRow | null>;
   complete(tokenHash: string, planAccount: string, planRule: number): Promise<void>;
+  /** Finished heir and lawyer invites that this account accepted. */
+  plansOf(account: string): Promise<InviteRow[]>;
 }
 
 /** For local development. Safe within one server process only. */
@@ -65,6 +67,10 @@ export function fileStore(file: string): InviteStore {
       if (row) Object.assign(row, { plan_account: account, plan_rule: rule });
       return { result: undefined, save: row !== null };
     }),
+    plansOf: (account) => withRows((rows) => ({
+      result: rows.filter((row) => row.account === account && row.plan_account !== null && row.role !== "backup"),
+      save: false,
+    })),
   };
 }
 
@@ -82,6 +88,8 @@ export function supabaseStore(url: string, serviceKey: string): InviteStore {
     },
     complete: async (hash, account, rule) =>
       void (await request("PATCH", match(hash), { plan_account: account, plan_rule: rule })),
+    plansOf: (account) => request("GET",
+      `?account=eq.${encodeURIComponent(account)}&plan_account=not.is.null&role=neq.backup&order=created_at.desc&limit=200`),
   };
 }
 

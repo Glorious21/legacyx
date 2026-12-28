@@ -2,6 +2,7 @@
 import { invites } from "@/lib/api";
 import { createPlan } from "@/lib/chain";
 import type { PlanRef } from "@/lib/invite-types";
+import { personProblem, unlockProblem, unlockTime } from "@/lib/plan-checks";
 import type { Session } from "@/lib/passkey";
 import type { Draft } from "@/lib/saved";
 import { useAction } from "./hooks";
@@ -25,14 +26,11 @@ type Props = {
   onCreated: (plan: PlanRef, hash: string) => void;
 };
 
-/** Midnight at the start of that day where the owner is, or 0 for no date. */
-export const unlockTime = (date: string): number =>
-  date ? Math.floor(new Date(`${date}T00:00:00`).getTime() / 1000) : 0;
-
 export function PlanSetup({ session, draft, onDraft, onCreated }: Props) {
   const { busy, error, run } = useAction();
   const lawyerReady = !draft.wantsLawyer || Boolean(draft.lawyer?.confirmed);
-  const ready = Boolean(draft.heir?.confirmed) && lawyerReady;
+  const dateProblem = unlockProblem(draft.unlockDate);
+  const ready = Boolean(draft.heir?.confirmed) && lawyerReady && !dateProblem;
 
   const create = () => run("create", async () => {
     const heir = draft.heir;
@@ -69,8 +67,9 @@ export function PlanSetup({ session, draft, onDraft, onCreated }: Props) {
         <li>
           <h2>Choose your heir</h2>
           <InvitePerson role="heir" invited={draft.heir} onChange={(heir) => onDraft({ heir })}
-            check={(person) => person.keyData === session.keyData
-              ? "That’s your own account. Your heir needs to open the link on their own phone." : null} />
+            check={(person) => personProblem("heir", person, {
+              ownerKey: session.keyData, lawyerAccount: draft.wantsLawyer ? draft.lawyer?.confirmed?.account : null,
+            })} />
         </li>
         <li>
           <h2>Decide about a lawyer</h2>
@@ -81,9 +80,9 @@ export function PlanSetup({ session, draft, onDraft, onCreated }: Props) {
           </label>
           {draft.wantsLawyer && (
             <InvitePerson role="lawyer" invited={draft.lawyer} onChange={(lawyer) => onDraft({ lawyer })}
-              check={(person) => person.account === draft.heir?.confirmed?.account
-                ? "This is the same account as your heir. Choose someone else."
-                : person.keyData === session.keyData ? "That’s your own account. Choose someone else." : null} />
+              check={(person) => personProblem("lawyer", person, {
+                ownerKey: session.keyData, heirAccount: draft.heir?.confirmed?.account,
+              })} />
           )}
         </li>
         <li>
@@ -107,11 +106,13 @@ export function PlanSetup({ session, draft, onDraft, onCreated }: Props) {
               onChange={(event) => onDraft({ unlockDate: event.target.value })} />
             <span className="hint">For example, the day your heir turns 18. Anyone can see this date on Stellar.</span>
           </label>
+          <ErrorNote>{dateProblem}</ErrorNote>
         </li>
         <li>
           <h2>Start the plan</h2>
           {!ready && (
-            <p>{draft.heir?.confirmed ? "Confirm your lawyer first, or untick that step." : "Confirm your heir first."}</p>
+            <p>{!draft.heir?.confirmed ? "Confirm your heir first."
+              : !lawyerReady ? "Confirm your lawyer first, or untick that step." : "Fix the lock date first."}</p>
           )}
           <ErrorNote>{error}</ErrorNote>
           <Button onClick={create} disabled={!ready} working={busy && "Starting your plan…"}>

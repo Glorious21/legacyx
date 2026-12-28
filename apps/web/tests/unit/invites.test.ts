@@ -44,6 +44,26 @@ describe("invites", () => {
     expect((await invites.openInvite(token)).plan).toEqual({ account: POLICY, ruleId: 1 });
   });
 
+  it("finds the finished plans of someone who lost their link", async () => {
+    const mine = key("dd");
+    const join = async (role: string, rule: number | null, who = mine) => {
+      const { token, ownerKey } = await invites.createInvite(role);
+      const { accepted } = await invites.acceptInvite(token, who);
+      if (rule !== null) await invites.completeInvite(token, ownerKey, POLICY, rule);
+      return accepted!.account;
+    };
+    const account = await join("heir", 4);
+    await join("heir", 4);
+    await join("lawyer", 5);
+    await join("heir", null);
+    await join("backup", 6);
+    await join("heir", 7, key("ee"));
+    expect(await invites.plansFor(account)).toEqual([
+      { role: "heir", plan: { account: POLICY, ruleId: 4 } }, { role: "lawyer", plan: { account: POLICY, ruleId: 5 } },
+    ]);
+    await expect(invites.plansFor("nonsense")).rejects.toThrow(/address/);
+  });
+
   it("refuses unknown links, roles and keys", async () => {
     await expect(invites.openInvite("nope")).rejects.toThrow(/valid/);
     await expect(invites.openInvite(undefined)).rejects.toThrow(/valid/);
