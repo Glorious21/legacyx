@@ -1,8 +1,9 @@
 "use client";
 import type { Status } from "@/lib/chain";
 import { dateTime, duration } from "@/lib/format";
-import type { Stage } from "@/lib/stage";
+import { stageOf, type Stage } from "@/lib/stage";
 import { Days } from "./Days";
+import { StageTrack } from "./StageTrack";
 
 const QUIET = 40, WAITING = 20;
 
@@ -17,6 +18,7 @@ export function dotsPassed(status: Status, now: number): number {
 export function PlanProgress({ status, now }: { status: Status; now: number }) {
   return (
     <div className="progress">
+      <StageTrack stage={stageOf(status, now)} lawyer={status.attester !== null} />
       <Days quiet={QUIET} waiting={WAITING} passed={dotsPassed(status, now)} columns={20} />
       <dl>
         <div><dt>Last check-in</dt><dd>{dateTime(status.lastAlive)}</dd></div>

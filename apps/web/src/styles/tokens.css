@@ -1,0 +1,34 @@
+/* Design tokens: the one place to change how LegacyX looks. */
+:root {
+  /* Colour */
+  --indigo: #1d2a63;
+  --indigo-deep: #131c47;
+  --indigo-night: #0b1133;
+  --indigo-soft: #dfe5f5;
+  --paper: #f3f5fa;
+  --ink: #161b33;
+  --quiet-ink: #535b78;
+  --on-dark-quiet: #cdd5ef;
+  --lamp: #f6bd3b;
+  --lamp-glow: color-mix(in srgb, var(--lamp) 35%, transparent);
+  --leaf: #1f6b4a;
+  --clay: #a33a24;
+  --line: #c5cce0;
+
+  /* Shape */
+  --radius-s: 0.5rem;
+  --radius-m: 0.75rem;
+  --radius-l: 1.25rem;
+  --radius-pill: 999px;
+
+  /* Depth */
+  --shadow-card: 0 1px 2px rgb(22 27 51 / 0.06);
+  --shadow-float: 0 1.5rem 3rem -1rem rgb(5 9 35 / 0.55), 0 0 0 1px rgb(255 255 255 / 0.08);
+
+  /* Space */
+  --gutter: clamp(1rem, 5vw, 4rem);
+
+  /* Motion */
+  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ease-spring: cubic-bezier(0.2, 1.6, 0.4, 1);
+}

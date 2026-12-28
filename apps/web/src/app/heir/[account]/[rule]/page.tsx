@@ -1,11 +1,12 @@
 "use client";
 import { useState } from "react";
 import { useAction, useNow, usePlan } from "@/components/hooks";
+import { Confetti } from "@/components/Confetti";
 import { HeirMoney } from "@/components/HeirMoney";
 import { LetterReader } from "@/components/LetterReader";
 import { PlanProgress, stageForOthers } from "@/components/PlanProgress";
 import { SignIn } from "@/components/SignIn";
-import { Button, ErrorNote, OutcomeNote, type Outcome } from "@/components/ui";
+import { Button, ErrorNote, Loading, OutcomeNote, type Outcome } from "@/components/ui";
 import { usePerson } from "@/components/usePerson";
 import { claim, startClaim } from "@/lib/chain";
 import { explorerContract } from "@/lib/config";
@@ -30,7 +31,7 @@ export default function HeirPage() {
   const [received, setReceived] = useState<bigint | null>(null);
 
   if (!plan) return <div className="page narrow"><h1>This address is incomplete</h1><p>Open the full link you were sent.</p></div>;
-  if (!data) return <div className="page narrow">{loadError ? <ErrorNote>{loadError}</ErrorNote> : <p role="status">Loading…</p>}</div>;
+  if (!data) return <div className="page narrow">{loadError ? <ErrorNote>{loadError}</ErrorNote> : <Loading />}</div>;
 
   const { status, balance } = data;
   const stage = stageOf(status, now);
@@ -53,9 +54,13 @@ export default function HeirPage() {
   if (received !== null) {
     return (
       <div className="page narrow">
-        <h1>You received {amount(received)}</h1>
+        <section className="state received">
+          <Confetti />
+          <p className="received-mark" aria-hidden="true">✓</p>
+          <h1>You received {amount(received)}</h1>
+          <p>It’s in your own account now. Only your passkey can move it.</p>
+        </section>
         <OutcomeNote outcome={outcome} />
-        <p>It’s in your own account now. Only your passkey can move it.</p>
         {session && <LetterReader session={session} plan={plan} />}
         {session && <HeirMoney session={session} />}
         {session && <p><a href={explorerContract(session.account)} target="_blank" rel="noreferrer">See your account on Stellar</a></p>}

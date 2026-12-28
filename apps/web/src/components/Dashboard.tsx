@@ -14,7 +14,7 @@ import { LetterEditor } from "./LetterEditor";
 import { Money, type Shortcut } from "./Money";
 import { PlanProgress } from "./PlanProgress";
 import { Reminders } from "./Reminders";
-import { Button, ErrorNote, OutcomeNote, ShareLink, type Outcome } from "./ui";
+import { Button, ErrorNote, Loading, OutcomeNote, ShareLink, type Outcome } from "./ui";
 
 type Props = {
   session: Session;
@@ -58,7 +58,7 @@ export function Dashboard({ session, plan, draft, started, onDraft, onRemoved, s
   const [previousLawyer, setPreviousLawyer] = useState<Draft["lawyer"]>();
   const [confirmRemove, setConfirmRemove] = useState(false);
 
-  if (!data) return loadError ? <ErrorNote>{loadError}</ErrorNote> : <p role="status">Loading your plan…</p>;
+  if (!data) return loadError ? <ErrorNote>{loadError}</ErrorNote> : <Loading label="Loading your plan…" />;
 
   const { status, balance } = data;
   const stage = stageOf(status, now);

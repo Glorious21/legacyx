@@ -3,7 +3,7 @@ import { useState } from "react";
 import { useAction, useNow, usePlan } from "@/components/hooks";
 import { PlanProgress, stageForOthers } from "@/components/PlanProgress";
 import { SignIn } from "@/components/SignIn";
-import { Button, ErrorNote, OutcomeNote, type Outcome } from "@/components/ui";
+import { Button, ErrorNote, Loading, OutcomeNote, type Outcome } from "@/components/ui";
 import { usePerson } from "@/components/usePerson";
 import { attest } from "@/lib/chain";
 import { stageOf } from "@/lib/stage";
@@ -17,7 +17,7 @@ export default function LawyerPage() {
   const [sure, setSure] = useState(false);
 
   if (!plan) return <div className="page narrow"><h1>This address is incomplete</h1><p>Open the full link you were sent.</p></div>;
-  if (!data) return <div className="page narrow">{loadError ? <ErrorNote>{loadError}</ErrorNote> : <p role="status">Loading…</p>}</div>;
+  if (!data) return <div className="page narrow">{loadError ? <ErrorNote>{loadError}</ErrorNote> : <Loading />}</div>;
 
   const { status } = data;
   const stage = stageOf(status, now);

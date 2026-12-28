@@ -3,7 +3,7 @@ import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { useAction } from "@/components/hooks";
 import { openAccount } from "@/components/SignIn";
-import { Button, ErrorNote } from "@/components/ui";
+import { Button, ErrorNote, Loading } from "@/components/ui";
 import { invites } from "@/lib/api";
 import { verificationCode } from "@/lib/encoding";
 import { describe } from "@/lib/errors";
@@ -52,7 +52,7 @@ export default function InvitePage() {
     return (
       <div className="page narrow">
         {loadError ? <><h1>This link didn’t open</h1><ErrorNote>{loadError}</ErrorNote></>
-          : <p role="status">Opening your invite…</p>}
+          : <Loading label="Opening your invite…" />}
       </div>
     );
   }
