@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { HeroDays } from "@/components/HeroDays";
+import { DEMO_VIDEO_ID, EXAMPLE_CLAIM, POLICY, explorerContract, explorerTx } from "@/lib/config";
 
 export default function Home() {
   return (
@@ -26,6 +27,19 @@ export default function Home() {
         </ol>
       </section>
 
+      <section className="band video">
+        <h2>Watch a claim from start to finish</h2>
+        {DEMO_VIDEO_ID ? (
+          <iframe src={`https://www.youtube-nocookie.com/embed/${DEMO_VIDEO_ID}`} title="LegacyX demo video"
+            loading="lazy" allowFullScreen />
+        ) : (
+          <div className="video-soon">
+            <p>The demo video isn’t ready yet. You can try it yourself with test money.</p>
+            <Link href="/plan" className="button lamp">Try it now</Link>
+          </div>
+        )}
+      </section>
+
       <section className="band who">
         <h2>Who can do what</h2>
         <dl>
@@ -34,6 +48,43 @@ export default function Home() {
           <div><dt>Your lawyer, if you want one</dt><dd>Can confirm that you have died or can’t act. They can never move money or shorten a wait.</dd></div>
           <div><dt>LegacyX</dt><dd>Has no key to your account. The plan’s contract can’t be changed by us.</dd></div>
         </dl>
+      </section>
+
+      <section className="band">
+        <h2>What if I lose my phone?</h2>
+        <div className="answer">
+          <p>
+            <strong>If your phone backed up your passkey</strong>, sign in to the same Apple, Google or
+            password manager account on a new phone. Then open My plan and choose “Use a passkey I already have”.
+          </p>
+          <p>
+            <strong>If it wasn’t backed up, nobody can get you back in, including us.</strong> You couldn’t check
+            in or move your money. Once the times in your plan had passed, your heir could still claim it.
+            You can’t add a second passkey yet, so check that backup is on before you start.
+          </p>
+          <p>
+            <strong>If your heir loses their phone</strong> and has no backup, stop your plan and make a new one with a new
+            link. You can only do this while you still have your own passkey.
+          </p>
+        </div>
+      </section>
+
+      <section className="band stellar">
+        <h2>Built on Stellar</h2>
+        <div className="answer">
+          <p>
+            Your account is a smart contract on Stellar that opens with your passkey. Another contract holds
+            your plan’s rules, and the network checks them every time your heir tries to move money.
+          </p>
+          <p>
+            We’ve tested full claims with small amounts of USDC on Stellar’s test network. We haven’t tested
+            real USDC, or USDC from other networks.
+          </p>
+          <ul>
+            <li><a href={explorerContract(POLICY)} target="_blank" rel="noreferrer">See the contract that holds the rules</a></li>
+            <li><a href={explorerTx(EXAMPLE_CLAIM)} target="_blank" rel="noreferrer">See a test claim where an heir received 1 USDC</a></li>
+          </ul>
+        </div>
       </section>
     </>
   );

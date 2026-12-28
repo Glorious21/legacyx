@@ -8,5 +8,9 @@
     "lawyerConfirms": "3473b35a151340057bad584f024fe50b1c129acb6f104fc59646e41172c638b7",
     "claimStarts": "91d3c161a81c811aff7983576522082a81f25662d287e46c28837fa3d1449125",
     "heirReceives": "269d31cd35dce7c72c4e8a19c4d3e0db512a266ac07437e51395715e8b6b6c46"
+  },
+  "claimOnLiveSite": {
+    "site": "https://legacyx.lifestyle",
+    "heirReceives": "eab00266b9f24c59fb83d044f23b9dad0476709b330f0311a5e9774218ec8ad7"
   }
 }

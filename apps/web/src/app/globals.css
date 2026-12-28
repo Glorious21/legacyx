@@ -45,6 +45,7 @@ a { color: inherit; text-underline-offset: 0.2em; }
   transition: background-color 0.2s, opacity 0.2s;
 }
 .days .wait { border-radius: 25%; rotate: 45deg; scale: 0.8; }
+.days .lawyer { border-radius: 15%; scale: 0.85; }
 .days .gone { background: currentColor; opacity: 1; }
 .days .today { background: var(--lamp); border-color: var(--lamp); opacity: 1; box-shadow: 0 0 0 0.25em color-mix(in srgb, var(--lamp) 35%, transparent); }
 
@@ -66,11 +67,22 @@ a { color: inherit; text-underline-offset: 0.2em; }
 .small { font-size: 0.9375rem; color: #cdd5ef; }
 
 .band { padding: clamp(3rem, 7vw, 5.5rem) clamp(1rem, 5vw, 4rem); display: grid; gap: 2rem; }
+.band > * { min-width: 0; }
 .band h2 { font-size: clamp(1.75rem, 1.4rem + 1.4vw, 2.375rem); }
-.steps { counter-reset: step; list-style: none; margin: 0; padding: 0; display: grid; gap: 2rem 3rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); }
+.steps { counter-reset: step; list-style: none; margin: 0; padding: 0; display: grid; gap: 2rem 3rem; }
+/* Four steps: one column, then two by two, then a single row. Never three and one. */
+@media (min-width: 36rem) { .steps { grid-template-columns: repeat(2, 1fr); } }
+@media (min-width: 64rem) { .steps { grid-template-columns: repeat(4, 1fr); } }
 .steps li { counter-increment: step; display: grid; gap: 0.5rem; align-content: start; }
 .steps li::before { content: counter(step); font-weight: 800; font-size: 2rem; line-height: 1; color: var(--indigo); }
 .who { background: var(--indigo-soft); }
+.answer { display: grid; gap: 1.25rem; }
+.answer ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 0.25rem; }
+.answer li a { display: inline-block; padding: 0.5rem 0; font-weight: 700; }
+.stellar { background: var(--indigo-soft); }
+.video { padding-top: 0; }
+.video iframe, .video-soon { width: 100%; max-width: 60rem; aspect-ratio: 16 / 9; border: 0; border-radius: 1.25rem; }
+.video-soon { display: grid; gap: 1.25rem; place-content: center; justify-items: center; text-align: center; padding: 1.5rem; background: var(--indigo); color: #fff; }
 .who dl, .progress dl { margin: 0; display: grid; }
 .who dl { gap: 1.5rem; }
 .who dl div { display: grid; gap: 0.25rem 2rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); }

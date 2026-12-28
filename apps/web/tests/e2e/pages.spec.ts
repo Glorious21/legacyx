@@ -7,7 +7,13 @@ for (const width of [360, 768, 1280]) {
     await page.goto("/");
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
     expect(overflow).toBeLessThanOrEqual(0);
-    await page.getByRole("slider").fill("100");
+    const lefts = await page.locator(".steps li").evaluateAll((steps) => steps.map((step) => step.getBoundingClientRect().left));
+    expect(new Set(lefts).size, "steps fill their rows").not.toBe(3);
+    await expect(page.getByRole("link", { name: "See the contract" })).toHaveAttribute("href", /contract\/CDGAW4FC/);
+    await expect(page.getByRole("link", { name: "See a test claim" })).toHaveAttribute("href", /testnet\/tx\/[0-9a-f]{64}$/);
+    await page.getByRole("slider").fill("95");
+    await expect(page.getByText("Your lawyer can now confirm")).toBeVisible();
+    await page.getByRole("slider").fill("110");
     await expect(page.getByText("20 days left to stop it")).toBeVisible();
     await button(page, "I’m still here").click();
     await expect(page.getByText("You checked in today")).toBeVisible();

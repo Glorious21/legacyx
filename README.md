@@ -4,6 +4,8 @@ Inheritance for USDC on Stellar. The owner keeps the money in their own smart
 account. If the owner goes silent and does not object, the person they chose can
 claim it with a passkey: no seed phrase needed.
 
+**Try it: [legacyx.lifestyle](https://legacyx.lifestyle)**
+
 **Testnet only. Not audited. Do not use it with real money.** LegacyX is not a
 will, and a lawyer's confirmation in the app is not legal proof of death.
 
@@ -22,17 +24,20 @@ monitor can never move funds. The policy has no admin key and no upgrade functio
 
 ## Status
 
-| Part | State |
-|---|---|
-| Policy contract | Built, 35 local tests |
-| Web app | Live at [legacyx.lifestyle](https://legacyx.lifestyle). A full claim works there |
-| Full claim in the browser | Working on testnet, with [transaction hashes](docs/evidence/live-claim.json) |
-| Passkeys | Tested with Chromium's virtual passkey device, and by hand on a phone |
-| Fees | Paid by testnet accounts our relayer controls. The heir needs no XLM |
-| USDC | The live site uses testnet USDC, with [transaction hashes](docs/evidence/usdc-claim.json) from a full claim |
-| Invites on Supabase | Working on the live site. Local runs use a file |
-| Email reminders | Working on the live site, sent through Resend. Checked once a day |
-| Activity monitor service, USDC from other chains | Not built |
+| Part | State | How it was tested |
+|---|---|---|
+| Policy contract | Built, on testnet | 35 local tests, and a [scripted testnet run](docs/evidence/testnet-claim.json) with six refused actions |
+| Web app | Live at [legacyx.lifestyle](https://legacyx.lifestyle) | 13 browser tests on the live site, and 100 unit tests |
+| Full claim, with a lawyer, a veto and a lock date | Working | Browser tests, with [transaction hashes](docs/evidence/live-claim.json) |
+| USDC | Working with testnet USDC only | Full claims in the browser, with [transaction hashes](docs/evidence/usdc-claim.json) |
+| Passkeys | Working | Chromium's virtual passkey device, and by hand on a phone |
+| Fees | Paid by testnet accounts our relayer controls | The heir's account held no XLM before a claim |
+| Invites | Working, stored in Supabase | Browser tests on the live site |
+| Email reminders | Working, sent through Resend | A real reminder sent by hand from the plan page. The daily run hasn't been observed yet |
+| Second passkey for a lost phone | Not built | Without a backed-up passkey, an owner can't get back in |
+| Activity monitor | The contract supports one. No service runs it | Contract tests only |
+| USDC from other chains | Not built | |
+| Security audit | None | |
 
 Policy on testnet: `CDGAW4FCPHE5JIAWONDARBW6WZC643U6FN3WOZODS5FOJUMVJX4VMREM`
 
