@@ -40,7 +40,6 @@ const SCREEN: Record<Stage, string> = {
 function notice(stage: Stage): { title: string; text: string } | null {
   if (stage === "needs-lawyer") return { title: "Your check-in is overdue", text: "Check in to reset the clock." };
   if (stage === "waiting") return { title: "Someone started a claim", text: "Check in now to cancel it." };
-  if (stage === "open") return { title: "Ada received 250.00 USDC", text: "Every wait you chose had passed." };
   return null;
 }
 
@@ -85,7 +84,7 @@ export function HeroDemo() {
               <span>Main pot</span>
             </div>
             <p className={styles.label}>In your pot</p>
-            <p className={styles.balance}>{stage === "open" ? "0.00" : "250.00"} <small>USDC</small></p>
+            <p className={styles.balance}>250.00 <small>USDC</small></p>
             <p className={styles.status} key={stage}>{SCREEN[stage]}</p>
             <StageTrack stage={stage} lawyer />
             <Days quiet={QUIET} lawyer={LAWYER} waiting={WAITING} passed={day} columns={26} />
