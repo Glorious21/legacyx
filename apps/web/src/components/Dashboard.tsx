@@ -53,10 +53,10 @@ function headline(stage: Stage, status: Status, now: number): { title: string; t
     case "waiting":
       return {
         title: "Someone started a claim",
-        text: `Your heir can take the money in ${duration((status.transferFrom ?? now) - now)}. Check in to cancel the claim.`,
+        text: `Your beneficiary can take the money in ${duration((status.transferFrom ?? now) - now)}. Check in to cancel the claim.`,
       };
     case "open":
-      return { title: "Your heir can take the money now", text: "Check in to cancel the claim, if the money is still here." };
+      return { title: "Your beneficiary can take the money now", text: "Check in to cancel the claim, if the money is still here." };
   }
 }
 
@@ -123,8 +123,8 @@ export function Dashboard({ session, plan, draft, started, onDraft, onRemoved, s
           <div className="person">
             <span className="avatar" aria-hidden="true">{initial(draft.heir?.name)}</span>
             <div className="person-text">
-              <h3>{draft.heir?.name ?? "Your heir"}</h3>
-              <p className="role">Heir · receives this pot</p>
+              <h3>{draft.heir?.name ?? "Your beneficiary"}</h3>
+              <p className="role">Beneficiary · receives this fund</p>
             </div>
           </div>
           <ShareLink label="Their page. Ask them to save it" url={link("heir")} />
@@ -173,8 +173,8 @@ export function Dashboard({ session, plan, draft, started, onDraft, onRemoved, s
       <Reminders session={session} plan={plan} />
       <LetterEditor session={session} plan={plan} />
       <section className="block danger-zone">
-        <h2>Change heir or stop the plan</h2>
-        <p>To choose a different heir or new timing, stop this plan and make another. Your money stays in your account.</p>
+        <h2>Change beneficiary or stop the plan</h2>
+        <p>To choose a different beneficiary or new timing, stop this plan and make another. Your money stays in your account.</p>
         {confirmRemove ? (
           <div className="row">
             <Button kind="danger" onClick={remove} disabled={busy !== null} working={busy === "remove" && "Stopping…"}>

@@ -7,9 +7,9 @@ import styles from "./HowItWorks.module.css";
 
 const STEPS: { title: string; text: string; stage: Stage; ring: { share: number; value: string; label: string } }[] = [
   {
-    title: "You choose your heir",
+    title: "You choose who benefits",
     text: "Send them a link. They save a passkey on their phone. There are no secret words to write down or lose.",
-    stage: "active", ring: { share: 1, value: "Ada", label: "will receive this pot" },
+    stage: "active", ring: { share: 1, value: "Ada", label: "will receive this fund" },
   },
   {
     title: "You check in",
@@ -17,12 +17,12 @@ const STEPS: { title: string; text: string; stage: Stage; ring: { share: number;
     stage: "active", ring: { share: 0.62, value: "56 days", label: "until a claim can start" },
   },
   {
-    title: "If you go quiet, a claim can start",
+    title: "If you stop checking in, a claim can start",
     text: "You can ask that a lawyer confirms first. Then a waiting period begins, and you can still stop everything.",
     stage: "waiting", ring: { share: 0.35, value: "20 days", label: "left to cancel the claim" },
   },
   {
-    title: "Your heir receives the money",
+    title: "Your beneficiary receives the money",
     text: "They use their fingerprint. They don’t need to own any crypto or pay a fee.",
     stage: "open", ring: { share: 0, value: "Now", label: "Ada can receive" },
   },

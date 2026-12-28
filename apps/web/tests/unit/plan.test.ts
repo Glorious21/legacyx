@@ -32,7 +32,7 @@ describe("the ring counts down the wait that matters now", () => {
   });
   it("has nothing to count once a claim can start or the money can move", () => {
     expect(countdown(base, 1100)).toMatchObject({ left: 0, share: 0 });
-    expect(countdown(claimed, 1300)).toMatchObject({ left: 0, label: "The heir can receive" });
+    expect(countdown(claimed, 1300)).toMatchObject({ left: 0, label: "The beneficiary can receive" });
   });
   it("counts to the lock date if it outlasts every wait", () => {
     expect(countdown({ ...claimed, unlockAt: 1400 }, 1300)).toMatchObject({ left: 100, label: "until the lock date" });

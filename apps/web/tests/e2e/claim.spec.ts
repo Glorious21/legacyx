@@ -158,14 +158,14 @@ test("each pot has its own money, heir and claim", async ({ browser }) => {
   await startDemoPlan(owner);
   await openMyPage(spouse);
 
-  await owner.getByLabel("Name this pot").fill("School fees");
-  await button(owner, "Make this pot").click();
+  await owner.getByLabel("Name this fund").fill("School fees");
+  await button(owner, "Make this fund").click();
   await expect(owner.getByRole("heading", { name: "Make your plan" })).toBeVisible();
   await expect(owner.getByTestId("balance")).toHaveText(/^0\.00 /);
   const child = await invite(browser, owner, "heir", "Tobi");
 
   // Move part of the main pot across, then start the new pot's plan.
-  await openPot(owner, "Main pot");
+  await openPot(owner, "Main fund");
   await owner.getByText("Send money", { exact: true }).click();
   await button(owner, "To School fees").click();
   await owner.getByLabel("Amount").fill("0.4");
@@ -188,7 +188,7 @@ test("each pot has its own money, heir and claim", async ({ browser }) => {
   await stage(owner, "waiting");
   await button(child, /^Receive 0\.40/).click();
   await done(child, "The money is in your account.");
-  await openPot(owner, "Main pot");
+  await openPot(owner, "Main fund");
   await expect(owner.getByTestId("balance")).toHaveText(/^0\.60 /);
 
   // Tobi's passkey is no use on the other pot.
@@ -199,7 +199,7 @@ test("each pot has its own money, heir and claim", async ({ browser }) => {
   // A new device finds every pot from the passkey alone.
   await button(owner, "Sign out on this device").click();
   await button(owner, "Use a passkey I already have").click();
-  await expect(potButton(owner, "Main pot")).toBeVisible();
+  await expect(potButton(owner, "Main fund")).toBeVisible();
   await expect(potButton(owner, "School fees")).toBeVisible();
 });
 
@@ -256,8 +256,8 @@ test("a backup passkey opens every pot without the first device", async ({ brows
   const heir = await invite(browser, owner, "heir", "Ada");
   await startDemoPlan(owner);
   await openMyPage(heir);
-  await owner.getByLabel("Name this pot").fill("School fees");
-  await button(owner, "Make this pot").click();
+  await owner.getByLabel("Name this fund").fill("School fees");
+  await button(owner, "Make this fund").click();
   await expect(owner.getByRole("heading", { name: "Make your plan" })).toBeVisible();
   await expect(potButton(owner, "School fees")).toBeVisible();
 
@@ -276,33 +276,63 @@ test("a backup passkey opens every pot without the first device", async ({ brows
   // From here the first device plays no part.
   await backup.getByRole("link", { name: "Open my account" }).click();
   await button(backup, "Use a passkey I already have").click();
-  await expect(potButton(backup, "Main pot")).toBeVisible();
-  await expect(potButton(backup, "Pot 2")).toBeVisible();
+  await expect(potButton(backup, "Main fund")).toBeVisible();
+  await expect(potButton(backup, "Fund 2")).toBeVisible();
   await button(backup, "I’m still here").click();
   await done(backup, "Checked in.");
   await backup.getByText("Send money", { exact: true }).click();
-  await button(backup, "To Pot 2").click();
+  await button(backup, "To Fund 2").click();
   await backup.getByLabel("Amount").fill("0.25");
   await button(backup, "Send").click();
   await done(backup, "Sent 0.25");
-  await openPot(backup, "Pot 2");
+  await openPot(backup, "Fund 2");
   await expect(backup.getByTestId("balance")).toHaveText(/^0\.25 /);
   await picture(backup, "backup-device");
-  await openPot(backup, "Main pot");
+  await openPot(backup, "Main fund");
 
   // The first passkey still works alone, and can take the backup away.
-  await openPot(owner, "Main pot");
+  await openPot(owner, "Main fund");
   await button(owner, "I’m still here").click();
   await done(owner, "Checked in.");
   await button(owner, "Remove this backup").click();
   await button(owner, "Yes, remove this backup").click();
   await expect(owner.getByText("That backup passkey no longer works.")).toBeVisible();
   await button(backup, "I’m still here").click();
-  await expect(backup.getByText("This backup passkey doesn't open this pot, or it was removed.")).toBeVisible();
+  await expect(backup.getByText("This backup passkey doesn't open this fund, or it was removed.")).toBeVisible();
 
   // The heir's claim is unaffected by any of it.
   await button(heir, "Start the claim").click({ timeout: 100_000 });
   await done(heir, "The claim has started.");
   await button(heir, /^Receive 0\.75/).click({ timeout: 100_000 });
   await done(heir, "The money is in your account.");
+});
+
+test("an owner splits an income between funds before making any plan", async ({ browser }) => {
+  const owner = await openOwner(browser);
+  await addTestMoney(owner);
+  await owner.getByLabel("Name this fund").fill("Rent");
+  await button(owner, "Make this fund").click();
+  await expect(potButton(owner, "Rent")).toHaveAttribute("aria-current", "true");
+
+  const planner = owner.getByTestId("budget");
+  await expect(planner.getByText("which has 1.00")).toBeVisible();
+  await planner.getByLabel("Your salary or income").fill("1");
+  const share = planner.getByLabel("Rent: percent of your income");
+  await share.fill("140");
+  await expect(planner.getByText("Use whole percentages from 0 to 100.")).toBeVisible();
+  await expect(button(owner, /^Move /)).toHaveCount(0);
+  await share.fill("40");
+  await expect(planner.getByText(/60% · 0\.60/)).toBeVisible();
+  await picture(owner, "budget");
+  await button(owner, /^Move 0\.40/).click();
+  await done(owner, /Moved 0\.40 .* into Rent/);
+  await expect(owner.getByTestId("balance")).toHaveText(/^0\.40 /);
+
+  // A reload remembers the move, so the same income can't be moved twice by mistake.
+  await owner.reload();
+  await expect(planner.getByText(/^Moved 0\.40/)).toBeVisible();
+  await expect(button(owner, /^Move /)).toHaveCount(0);
+  await button(owner, "Plan your next income").click();
+  await expect(share).toHaveValue("40");
+  await expect(planner.getByLabel("Your salary or income")).toHaveValue("");
 });

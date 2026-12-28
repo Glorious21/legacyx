@@ -10,7 +10,7 @@ export const POST = route("accounts", 10, async ({ keyData, pot = 0 }) => {
     throw new RelayRefused("This passkey couldn't be read. Try again.");
   }
   if (typeof pot !== "number" || !Number.isInteger(pot) || pot < 0 || pot > MAX_POT) {
-    throw new RelayRefused(`You can have up to ${MAX_POT + 1} pots.`);
+    throw new RelayRefused(`You can have up to ${MAX_POT + 1} funds.`);
   }
   return deployAccount(keyData, pot);
 });

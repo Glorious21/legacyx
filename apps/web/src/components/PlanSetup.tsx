@@ -65,7 +65,7 @@ export function PlanSetup({ session, draft, onDraft, onCreated }: Props) {
       <h1>Make your plan</h1>
       <ol className="setup">
         <li>
-          <h2>Choose your heir</h2>
+          <h2>Choose who benefits</h2>
           <InvitePerson role="heir" invited={draft.heir} onChange={(heir) => onDraft({ heir })}
             check={(person) => personProblem("heir", person, {
               ownerKey: session.keyData, lawyerAccount: draft.wantsLawyer ? draft.lawyer?.confirmed?.account : null,
@@ -94,8 +94,8 @@ export function PlanSetup({ session, draft, onDraft, onCreated }: Props) {
           </label>
           {draft.demo ? <p>To choose your own times, untick demo timing.</p> : (
             <>
-              {select("silenceDays", "How long can you be quiet?", "Check in at least this often, or a claim can start.")}
-              {select("challengeDays", "How long should you have to stop a claim?", "Your heir waits this long after a claim starts.")}
+              {select("silenceDays", "How often will you check in?", "Check in at least this often. After that, a claim can start.")}
+              {select("challengeDays", "How long should you have to stop a claim?", "Your beneficiary waits this long after a claim starts.")}
               {draft.wantsLawyer &&
                 select("fallbackDays", "What if the lawyer never answers?", "After this much longer, a claim can start without them.")}
             </>
@@ -104,14 +104,14 @@ export function PlanSetup({ session, draft, onDraft, onCreated }: Props) {
             Lock until a date (optional)
             <input type="date" value={draft.unlockDate}
               onChange={(event) => onDraft({ unlockDate: event.target.value })} />
-            <span className="hint">For example, the day your heir turns 18. Anyone can see this date on Stellar.</span>
+            <span className="hint">For example, the day your beneficiary turns 18. Anyone can see this date on Stellar.</span>
           </label>
           <ErrorNote>{dateProblem}</ErrorNote>
         </li>
         <li>
           <h2>Start the plan</h2>
           {!ready && (
-            <p>{!draft.heir?.confirmed ? "Confirm your heir first."
+            <p>{!draft.heir?.confirmed ? "Confirm your beneficiary first."
               : !lawyerReady ? "Confirm your lawyer first, or untick that step." : "Fix the lock date first."}</p>
           )}
           <ErrorNote>{error}</ErrorNote>

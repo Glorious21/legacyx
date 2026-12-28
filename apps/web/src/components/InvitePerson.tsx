@@ -30,7 +30,7 @@ export function InvitePerson({ role, invited, onChange, check }: Props) {
     return (
       <div className="stack">
         <label className="field">
-          {role === "heir" ? "Your heir’s name" : "Your lawyer’s name"}
+          {role === "heir" ? "Your beneficiary’s name" : "Your lawyer’s name"}
           <input value={name} maxLength={60} autoComplete="off" onChange={(e) => setName(e.target.value)} />
           <span className="hint">Only saved in this browser, so you know who is who.</span>
         </label>

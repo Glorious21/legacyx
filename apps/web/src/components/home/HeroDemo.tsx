@@ -13,12 +13,12 @@ const START = 34;
 function story(day: number): string {
   if (day === 0) return "You checked in today. Nobody else can move your money.";
   if (day < QUIET) return `${day} ${day === 1 ? "day" : "days"} since you checked in. Your money is still only yours.`;
-  if (day < CLAIM) return `You've been quiet for ${day} days. Your lawyer can now confirm that you have died or can't act. Your heir has to wait for that.`;
+  if (day < CLAIM) return `No check-in for ${day} days. Your lawyer can now confirm that you can no longer act. Your beneficiary has to wait for that.`;
   if (day < END) {
     const left = END - day;
-    return `Your lawyer confirmed, and your heir has started a claim. You have ${left} ${left === 1 ? "day" : "days"} left to stop it.`;
+    return `Your lawyer confirmed, and your beneficiary has started a claim. You have ${left} ${left === 1 ? "day" : "days"} left to stop it.`;
   }
-  return `Nobody heard from you for ${END} days. Your heir can now receive the money with a fingerprint.`;
+  return `No check-in for ${END} days. Your beneficiary can now receive the money with a fingerprint.`;
 }
 
 function stageAt(day: number): Stage {
@@ -81,16 +81,16 @@ export function HeroDemo() {
           <div className={`${styles.screen} ${stage === "active" ? "" : styles.alert}`}>
             <div className={styles.bar}>
               <span className={styles.brand}>LegacyX</span>
-              <span>Main pot</span>
+              <span>Main fund</span>
             </div>
-            <p className={styles.label}>In your pot</p>
+            <p className={styles.label}>In your fund</p>
             <p className={styles.balance}>250.00 <small>USDC</small></p>
             <p className={styles.status} key={stage}>{SCREEN[stage]}</p>
             <StageTrack stage={stage} lawyer />
             <Days quiet={QUIET} lawyer={LAWYER} waiting={WAITING} passed={day} columns={26} />
             <div className={styles.heir}>
               <span className={styles.avatar}>A</span>
-              <span><strong>Ada</strong> · your heir</span>
+              <span><strong>Ada</strong> · your beneficiary</span>
             </div>
             <span className={styles.fakebutton}>I’m still here</span>
           </div>

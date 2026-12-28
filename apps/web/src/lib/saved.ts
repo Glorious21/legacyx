@@ -1,3 +1,4 @@
+import { EMPTY_BUDGET, type Budget } from "./budget";
 import type { Accepted, InviteKind, PlanRef } from "./invite-types";
 import type { Session } from "./passkey";
 
@@ -41,6 +42,10 @@ export const loadDraft = (pot: string) => ({ ...EMPTY_DRAFT, ...readJson<Partial
 export const saveDraft = (draft: Draft, pot: string) => write(draftName(pot), draft);
 export const loadPotNames = () => readJson<Record<string, string>>("legacyx.pots") ?? {};
 export const savePotNames = (names: Record<string, string>) => write("legacyx.pots", names);
+
+/** `account` is the main fund's account. */
+export const loadBudget = (account: string): Budget => ({ ...EMPTY_BUDGET, ...readJson<Partial<Budget>>(`legacyx.budget.${account}`) });
+export const saveBudget = (account: string, budget: Budget) => write(`legacyx.budget.${account}`, budget);
 
 /** A backup link that hasn't been confirmed yet. */
 export type PendingBackup = { token: string; ownerKey: string };

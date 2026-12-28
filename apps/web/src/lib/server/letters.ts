@@ -100,7 +100,7 @@ function checkProof(
   }
   const given = (typeof proof === "object" && proof !== null ? proof : {}) as PasskeyProof;
   if (!keys.some((key) => isValidProof(given, key, letterChallenge(action, plan, at, text), on.origin))) {
-    throw new LetterError(action === "open" ? "Only the heir can open this letter." : "Only the owner can do this.");
+    throw new LetterError(action === "open" ? "Only the beneficiary can open this letter." : "Only the owner can do this.");
   }
 }
 
@@ -126,7 +126,7 @@ export async function readOwnLetter(on: LetterServices, plan: PlanRef, proof: Pr
 /** `hash` is the heir's own claim. It covers a release that is still on its way, or was missed. */
 export async function openLetter(on: LetterServices, plan: PlanRef, proof: Proof, hash: unknown): Promise<string> {
   const { heirKey } = await on.status(plan);
-  if (!heirKey) throw new LetterError("Only the heir can open this letter.");
+  if (!heirKey) throw new LetterError("Only the beneficiary can open this letter.");
   checkProof(on, "open", plan, [heirKey], proof);
   const row = await on.store.find(plan);
   if (!row) throw new LetterError("There's no letter for this plan.");

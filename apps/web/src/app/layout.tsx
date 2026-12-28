@@ -11,9 +11,9 @@ const display = Instrument_Serif({ subsets: ["latin"], weight: "400", style: ["n
 
 export const metadata: Metadata = {
   ...(APP_URL && { metadataBase: new URL(APP_URL), alternates: { canonical: "./" } }),
-  title: "LegacyX: leave your crypto to someone you trust",
+  title: "LegacyX: build your wealth, own your future, leave your legacy",
   description:
-    "If you go silent, the person you chose can claim your money with a fingerprint. Until then only you can move it. Testnet only.",
+    "Plan your salary and income, budget it into funds, and choose who benefits. Your money stays in an account only you control. On Stellar’s test network.",
 };
 export const viewport: Viewport = { themeColor: "#07070b" };
 
@@ -36,12 +36,11 @@ export default function RootLayout({ children }: { children: ReactNode }) {
             <nav aria-label="Footer" className="foot-links">
               <Link href="/#how">How it works</Link>
               <Link href="/plan">My plan</Link>
-              <Link href="/find">For heirs and lawyers</Link>
+              <Link href="/find">For beneficiaries and lawyers</Link>
             </nav>
           </div>
           <div className="foot-base">
             <p>© 2026 LegacyX</p>
-            <p>Testnet only. Not audited. Not a will or legal proof of death.</p>
           </div>
         </footer>
       </body>

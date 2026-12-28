@@ -10,8 +10,8 @@ export class ChainError extends Error {
 
 const MESSAGES: Record<number, string> = {
   1: "This plan no longer exists. The owner may have removed it.",
-  6: "The heir can't also be the lawyer. Choose someone else.",
-  10: "Only the heir's passkey can do this.",
+  6: "The beneficiary can't also be the lawyer. Choose someone else.",
+  10: "Only the beneficiary's passkey can do this.",
   20: "No claim is open on this plan. The owner may have checked in.",
   21: "The waiting period isn't over yet, so the money can't move.",
   22: "The date the owner set hasn't arrived yet, so the money can't move.",

@@ -31,7 +31,7 @@ test("a new owner opens an account and adds test money", async ({ browser }) => 
 test("the owner chooses their own times, or the demo's", async ({ browser }) => {
   const owner = await openOwner(browser);
   await owner.getByLabel("A lawyer must confirm").check();
-  const times = [[/How long can you be quiet/, "365"], [/to stop a claim/, "7"], [/lawyer never answers/, "90"]] as const;
+  const times = [[/How often will you check in/, "365"], [/to stop a claim/, "7"], [/lawyer never answers/, "90"]] as const;
   for (const [label, days] of times) await owner.getByLabel(label).selectOption(days);
   await owner.reload();
   for (const [label, days] of times) await expect(owner.getByLabel(label)).toHaveValue(days);
@@ -65,7 +65,7 @@ test("a passkey with no plans, and a link for another account, say so", async ({
 
 test("a used invite gives a second person nothing", async ({ browser }) => {
   const owner = await openOwner(browser);
-  await owner.getByLabel("Your heir’s name").fill("Ada");
+  await owner.getByLabel("Your beneficiary’s name").fill("Ada");
   await button(owner, "Make an invite link").click();
   const link = await owner.getByLabel("Send this link to Ada").inputValue();
 

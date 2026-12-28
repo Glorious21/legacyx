@@ -75,12 +75,12 @@ describe("a letter", () => {
   it("opens for nobody but the heir, even after a claim", async () => {
     await write();
     claims.set(HASH, plan);
-    await expect(open(HASH, fakePasskey())).rejects.toThrow(/Only the heir/);
-    await expect(open(HASH, owner)).rejects.toThrow(/Only the heir/);
-    await expect(openLetter(on, plan, sign(heir, "read"), HASH)).rejects.toThrow(/Only the heir/);
-    await expect(openLetter(on, plan, sign(heir, "open", "", { ...plan, ruleId: 2 }), HASH)).rejects.toThrow(/Only the heir/);
+    await expect(open(HASH, fakePasskey())).rejects.toThrow(/Only the beneficiary/);
+    await expect(open(HASH, owner)).rejects.toThrow(/Only the beneficiary/);
+    await expect(openLetter(on, plan, sign(heir, "read"), HASH)).rejects.toThrow(/Only the beneficiary/);
+    await expect(openLetter(on, plan, sign(heir, "open", "", { ...plan, ruleId: 2 }), HASH)).rejects.toThrow(/Only the beneficiary/);
     await expect(openLetter(on, plan, { ...sign(heir, "open"), at: 1 }, HASH)).rejects.toThrow(/too long/);
-    await expect(openLetter(on, plan, { at: on.now(), proof: null }, HASH)).rejects.toThrow(/Only the heir/);
+    await expect(openLetter(on, plan, { at: on.now(), proof: null }, HASH)).rejects.toThrow(/Only the beneficiary/);
   });
 
   it("can be read, changed and deleted by the owner alone", async () => {
@@ -97,7 +97,7 @@ describe("a letter", () => {
     await write();
     expect(await readOwnLetter(on, plan, sign(backup, "read"))).toBe(TEXT);
     claims.set(HASH, plan);
-    await expect(open(HASH, backup)).rejects.toThrow(/Only the heir/);
+    await expect(open(HASH, backup)).rejects.toThrow(/Only the beneficiary/);
   });
 
   it("closes again if the owner comes back and rewrites it", async () => {

@@ -41,7 +41,7 @@ export default function InvitePage() {
 
   const join = (saved: Session | null) => run("join", async () => {
     if (!view) return;
-    const session = saved ?? await openAccount(view.role === "heir" ? "LegacyX heir" : "LegacyX lawyer");
+    const session = saved ?? await openAccount(view.role === "heir" ? "LegacyX beneficiary" : "LegacyX lawyer");
     const next = await invites.accept(token, session.keyData);
     saveSession(view.role, session);
     setMine(session);
@@ -81,7 +81,7 @@ export default function InvitePage() {
       <div className="page narrow">
         <h1>You’re set up</h1>
         <p>
-          {heir ? "There is nothing to do now. If the time comes, you’ll receive the money from the page below."
+          {heir ? "There is nothing to do now. When it’s time, you’ll receive the money from the page below."
             : "There is nothing to do now. If you’re ever asked to confirm, you’ll do it on the page below."}
         </p>
         <Link className="button primary" href={`/${view.role}/${view.plan.account}/${view.plan.ruleId}`}>Open my page</Link>
@@ -107,7 +107,7 @@ export default function InvitePage() {
       <p>
         {heir
           ? "If one day they stop checking in, you’ll be able to receive what they saved. You don’t need to own crypto or pay anything."
-          : "If they go quiet, you may be asked to confirm that they have died or can’t act. You can’t move their money, and nobody will ask you to."}
+          : "If they stop checking in, you may be asked to confirm that they can no longer act for themselves. You can’t move their money, and nobody will ask you to."}
       </p>
       <p>Your phone will save a passkey for this, unlocked with your fingerprint, face or screen lock.</p>
       <ErrorNote>{error ?? loadError}</ErrorNote>

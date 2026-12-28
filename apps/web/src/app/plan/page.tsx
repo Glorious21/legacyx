@@ -2,6 +2,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { StrKey } from "@stellar/stellar-sdk";
 import { PotPlan } from "@/components/PotPlan";
+import { BudgetPlanner } from "@/components/BudgetPlanner";
 import { BackupPasskeys } from "@/components/BackupPasskeys";
 import { NewPot, PotList, potName, type PotNames } from "@/components/Pots";
 import { SignIn } from "@/components/SignIn";
@@ -57,7 +58,7 @@ export default function PlanPage() {
     loadPots(session).then(
       (found) => finish(found.some((pot) => pot.account === wanted) ? null
         : "The link you opened is for a different account. To open that one, sign out and use its passkey."),
-      () => finish("We couldn’t open the pot in your link. Check each of your pots below."));
+      () => finish("We couldn’t open the fund in your link. Check each of your funds below."));
     return () => { stopped = true; };
   }, [wanted, session]);
 
@@ -89,7 +90,7 @@ export default function PlanPage() {
       </div>
     );
   }
-  if (wanted) return <div className="page"><Loading label="Opening the pot in your link…" /></div>;
+  if (wanted) return <div className="page"><Loading label="Opening the fund in your link…" /></div>;
   const others = pots.filter((pot) => pot.account !== selected);
   return (
     <div className="page">
@@ -98,8 +99,9 @@ export default function PlanPage() {
       <PotPlan key={selected} session={open} draftKey={selected === session.account ? "" : selected}
         shortcuts={others.map((pot) => ({ name: potName(names, pot), account: pot.account }))}
         onChanged={refresh} />
+      {pots.length > 0 && <BudgetPlanner session={session} pots={pots} names={names} onChanged={refresh} />}
       <div className="columns">
-        {(pots.length > 1 || pots[0]?.plan) && (
+        {pots.length > 0 && (
           <NewPot session={session} count={pots.length} onMade={(account, name) => {
             const next = { ...names, [account]: name };
             savePotNames(next);

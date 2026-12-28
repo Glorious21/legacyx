@@ -43,8 +43,8 @@ export function LetterEditor({ session, plan }: { session: Session; plan: PlanRe
 
   return (
     <section className="block">
-      <h2>A letter for your heir</h2>
-      <p>Your heir can open it only after they receive this pot’s money. If the pot is empty, there’s nothing to receive, so the letter stays closed.</p>
+      <h2>A letter for your beneficiary</h2>
+      <p>Your beneficiary can open it only after they receive this fund’s money. If the fund is empty, there’s nothing to receive, so the letter stays closed.</p>
       <p>We encrypt it before storing it, but the people who run LegacyX could still read it. <strong>Don’t put passwords or secret words in it.</strong></p>
       {text !== null && (
         <label className="field">

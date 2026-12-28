@@ -137,7 +137,7 @@ export function reminderText(level: number, status: Status): { subject: string; 
   if (level === 5) {
     return {
       subject: "Someone started a claim on your LegacyX plan",
-      text: `Your heir can take the money from ${when(status.transferFrom ?? 0)}. If you're still here, check in to cancel the claim.`,
+      text: `Your beneficiary can take the money from ${when(status.transferFrom ?? 0)}. If you're still here, check in to cancel the claim.`,
     };
   }
   if (level === 4) {
