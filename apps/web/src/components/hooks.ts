@@ -1,8 +1,9 @@
 "use client";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { invites } from "@/lib/api";
 import { getBalance, getStatus, type Status } from "@/lib/chain";
 import { describe } from "@/lib/errors";
-import type { PlanRef } from "@/lib/invite-types";
+import type { Accepted, PlanRef } from "@/lib/invite-types";
 
 /** The ledger closes a few seconds behind the clock, so stay just behind it. */
 const LEDGER_LAG = 6;
@@ -37,6 +38,41 @@ export function useAction() {
     }
   }, []);
   return { busy, error, run };
+}
+
+/** Watches an invite link until somebody uses it or it expires. */
+export function useAccepted(token: string | undefined) {
+  const [accepted, setAccepted] = useState<Accepted | null>(null);
+  const [expired, setExpired] = useState(false);
+  const [pollError, setPollError] = useState<string | null>(null);
+  const waiting = token !== undefined && !accepted && !expired;
+
+  useEffect(() => {
+    setAccepted(null);
+    setExpired(false);
+    setPollError(null);
+  }, [token]);
+
+  useEffect(() => {
+    if (!token || !waiting) return;
+    let stopped = false;
+    const look = async () => {
+      try {
+        const view = await invites.open(token);
+        if (stopped) return;
+        setAccepted(view.accepted);
+        setExpired(view.expired);
+        setPollError(null);
+      } catch (err) {
+        if (!stopped) setPollError(describe(err));
+      }
+    };
+    void look();
+    const timer = setInterval(look, 4000);
+    return () => { stopped = true; clearInterval(timer); };
+  }, [token, waiting]);
+
+  return { accepted, expired, pollError };
 }
 
 type PlanData = { status: Status; balance: bigint };

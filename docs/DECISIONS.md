@@ -20,6 +20,11 @@
   passkeys, and accounts already made there would otherwise be lost.
 - **The token is configuration.** The live site uses testnet USDC. Local builds use testnet XLM
   unless told otherwise, because it is free. New users get one test token, as USDC is scarce.
+- **A backup passkey gets its own rule.** The account needs every signer on a rule without a policy, so
+  a second key on the owner's rule would double the ways to be locked out. The backup passkey stores
+  the account's address as its user id, so it can find the account without our server.
+- **Pots belong to the first passkey.** Someone using a backup can use every pot it was added to, but
+  can't make new ones.
 - **Each pot is its own account.** The policy has no limit on how much an heir takes, so two heirs on
   one account would race for the whole balance. Pot numbers go into the account's salt, and pot 0
   keeps the original salt, so earlier accounts are unchanged. A passkey finds its pots in order.

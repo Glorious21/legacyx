@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 import {
-  addTestMoney, button, done, invite, openMyPage, openOwner, openPot, picture, potButton, stage, startDemoPlan, startQuickPlan,
+  addTestMoney, button, done, invite, openMyPage, openOwner, openPot, person, picture, potButton, press, stage, startDemoPlan, startQuickPlan,
 } from "./people";
 
 test("with a lawyer: the heir receives the money without paying a fee", async ({ browser }) => {
@@ -225,4 +225,63 @@ test("the letter opens for the heir once the money has moved", async ({ browser 
   await button(owner, "Stop the plan").click();
   await button(owner, "Yes, stop the plan").click();
   await expect(owner.getByRole("heading", { name: "Make your plan" })).toBeVisible();
+});
+
+test("a backup passkey opens every pot without the first device", async ({ browser }) => {
+  test.setTimeout(480_000);
+  const owner = await openOwner(browser);
+  await addTestMoney(owner);
+  await expect(owner.getByTestId("balance")).toHaveText(/^1\.00 /);
+  const heir = await invite(browser, owner, "heir", "Ada");
+  await startDemoPlan(owner);
+  await openMyPage(heir);
+  await owner.getByLabel("Name this pot").fill("School fees");
+  await button(owner, "Make this pot").click();
+  await expect(owner.getByRole("heading", { name: "Make your plan" })).toBeVisible();
+  await expect(potButton(owner, "School fees")).toBeVisible();
+
+  await button(owner, "Add a backup passkey").click();
+  const link = await owner.getByLabel("Open this link on your other device").inputValue();
+  const backup = await person(browser);
+  await backup.goto(link);
+  await press(backup, "Save a passkey here", backup.getByTestId("backup-code"));
+  const code = await backup.getByTestId("backup-code").innerText();
+  await expect(owner.getByTestId("backup-code")).toHaveText(code);
+  await picture(owner, "backup-code");
+  await button(owner, "It’s my device and the codes match").click();
+  await done(owner, "Your backup passkey is ready.");
+  await expect(owner.getByText("Backup 1")).toBeVisible();
+
+  // From here the first device plays no part.
+  await backup.getByRole("link", { name: "Open my account" }).click();
+  await button(backup, "Use a passkey I already have").click();
+  await expect(potButton(backup, "Main pot")).toBeVisible();
+  await expect(potButton(backup, "Pot 2")).toBeVisible();
+  await button(backup, "I’m still here").click();
+  await done(backup, "Checked in.");
+  await backup.getByText("Send money", { exact: true }).click();
+  await button(backup, "To Pot 2").click();
+  await backup.getByLabel("Amount").fill("0.25");
+  await button(backup, "Send").click();
+  await done(backup, "Sent 0.25");
+  await openPot(backup, "Pot 2");
+  await expect(backup.getByTestId("balance")).toHaveText(/^0\.25 /);
+  await picture(backup, "backup-device");
+  await openPot(backup, "Main pot");
+
+  // The first passkey still works alone, and can take the backup away.
+  await openPot(owner, "Main pot");
+  await button(owner, "I’m still here").click();
+  await done(owner, "Checked in.");
+  await button(owner, "Remove this backup").click();
+  await button(owner, "Yes, remove this backup").click();
+  await expect(owner.getByText("That backup passkey no longer works.")).toBeVisible();
+  await button(backup, "I’m still here").click();
+  await expect(backup.getByText("This backup passkey doesn't open this pot, or it was removed.")).toBeVisible();
+
+  // The heir's claim is unaffected by any of it.
+  await button(heir, "Start the claim").click({ timeout: 100_000 });
+  await done(heir, "The claim has started.");
+  await button(heir, /^Receive 0\.75/).click({ timeout: 100_000 });
+  await done(heir, "The money is in your account.");
 });

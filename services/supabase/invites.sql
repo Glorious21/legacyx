@@ -3,7 +3,7 @@
 create table if not exists public.invites (
   token_hash   text primary key,
   owner_hash   text not null,
-  role         text not null check (role in ('heir', 'lawyer')),
+  role         text not null check (role in ('heir', 'lawyer', 'backup')),
   expires_at   timestamptz not null,
   account      text,
   key_data     text,

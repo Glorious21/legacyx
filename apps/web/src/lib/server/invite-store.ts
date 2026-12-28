@@ -1,14 +1,14 @@
 import "server-only";
 import { mkdir, readFile, rename, writeFile } from "node:fs/promises";
 import path from "node:path";
-import type { InviteRole } from "../invite-types";
+import type { InviteKind } from "../invite-types";
 import { supabaseTable } from "./supabase";
 
 /** Mirrors the table in services/supabase/invites.sql. Holds no names or emails. */
 export type InviteRow = {
   token_hash: string;
   owner_hash: string;
-  role: InviteRole;
+  role: InviteKind;
   expires_at: string;
   account: string | null;
   key_data: string | null;

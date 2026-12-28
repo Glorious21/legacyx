@@ -4,7 +4,7 @@ import { StrKey } from "@stellar/stellar-sdk";
 import { fromHex } from "../bytes";
 import { RELAYER } from "../config";
 import { accountAddress, credentialIdOf, isKeyData } from "../encoding";
-import type { InviteRole, InviteView } from "../invite-types";
+import type { InviteKind, InviteView } from "../invite-types";
 import { store, type InviteRow } from "./invite-store";
 
 export class InviteError extends Error {}
@@ -24,13 +24,13 @@ const view = (row: InviteRow): InviteView => ({
 });
 
 export async function createInvite(role: unknown) {
-  if (role !== "heir" && role !== "lawyer") throw new InviteError("Choose heir or lawyer.");
+  if (role !== "heir" && role !== "lawyer" && role !== "backup") throw new InviteError("Choose heir or lawyer.");
   const token = secret();
   const ownerKey = secret();
   await store().create({
     token_hash: sha(token),
     owner_hash: sha(ownerKey),
-    role: role satisfies InviteRole,
+    role: role satisfies InviteKind,
     expires_at: new Date(Date.now() + LIFETIME_MS).toISOString(),
     account: null,
     key_data: null,

@@ -15,7 +15,7 @@ const ACCOUNT = "CBIELTK6YBZJU5UP2WWQEUCYKLPU6AUNZ2BQ4WWFEIE3USCIHMXQDAMA";
 const plan = { account: ACCOUNT, ruleId: 1 };
 const HASH = "ab".repeat(32);
 const TEXT = "Dear Ada,\nI love you. — Dad ❤";
-const owner = fakePasskey(), heir = fakePasskey();
+const owner = fakePasskey(), backup = fakePasskey(), heir = fakePasskey();
 
 let rows: Map<string, LetterRow>;
 let claims: Map<string, PlanRef>;
@@ -33,7 +33,7 @@ beforeEach(() => {
       remove: async (p) => void rows.delete(id(p)),
     },
     status: async () => ({ heirKey: heir.keyData }) as Status,
-    ownerKey: async () => owner.keyData,
+    ownerKeys: async () => [owner.keyData, backup.keyData],
     claimIn: async (hash) => claims.get(hash) ?? null,
     key: letterKey("test"),
     origin: ORIGIN,
@@ -91,6 +91,13 @@ describe("a letter", () => {
     await expect(saveLetter(on, plan, "swapped", sign(owner, "save", TEXT))).rejects.toThrow(/Only the owner/);
     await write("");
     expect(rows.size).toBe(0);
+  });
+
+  it("can be managed with the owner's backup passkey too", async () => {
+    await write();
+    expect(await readOwnLetter(on, plan, sign(backup, "read"))).toBe(TEXT);
+    claims.set(HASH, plan);
+    await expect(open(HASH, backup)).rejects.toThrow(/Only the heir/);
   });
 
   it("closes again if the owner comes back and rewrites it", async () => {

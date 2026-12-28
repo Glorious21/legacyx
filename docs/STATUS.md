@@ -35,17 +35,17 @@ transaction hash. Each one was matched to the policy's own error code.
   - Claim that opened a letter: `481fbda3f983bfc36340848179f82c497143a3a99e2882780c1a243b5961487e`
   - Claim on one of two pots: `4a85b245ef6b1b7181573861110e624e294f6a56820934462a9094aa9b2eaa1b`
 
+- On the `feat/backup-passkey` branch, not yet on the live site: a backup passkey. All 16 browser tests
+  pass locally against testnet, along with 122 unit tests
+
 ## Not proven yet
 
+- A backup passkey made and used on real devices
 - The email sent as soon as a claim starts arriving in a real inbox. It is live, but was tested only
   with a stand-in for the email provider
 - Pots and letters on a real phone
 - The daily check sending a reminder by itself. The reminder above came from "Run check now"
 
-
-## Next
-
-- A second owner passkey, for a lost phone
 
 ## Behaviour the spec left open
 

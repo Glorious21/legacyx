@@ -7,7 +7,9 @@ Testnet prototype. Nobody outside the project has reviewed or audited it.
 | Heir claims early | The policy contract checks silence, the lawyer, the waiting period and the date on every transfer | If the owner forgets to check in, a claim can start. Email reminders help only if the owner turns them on |
 | Someone steals an invite link | The link works once. The owner adds a key only after both people compare a six-digit code | An owner who skips the comparison can add the wrong person |
 | The LegacyX server is hostile | It never holds a key to anyone's account, and passkeys sign on the person's device | It could swap an invited key for one made to give the same six digits, or serve altered pages. It can also refuse to relay |
-| Owner loses their passkey | Passkeys are usually backed up by the phone's own account | There is no way to add a second key in the app yet. Without the passkey the owner can't check in or move money, so the heir's claim is the only way out |
+| Owner loses their passkey | Passkeys are usually backed up by the phone's own account | The owner can add a backup passkey on a second device, and either works alone. Without a backup, the heir's claim is the only way out |
+| Someone gets the owner's backup device | They still have to unlock it. The owner can remove a backup | A backup can do everything the owner can. The first passkey itself can't be removed, even if that phone is stolen |
+| Someone tricks the owner into adding their key | Both devices show a six-digit code, and the owner is told to continue only for their own device | An owner who confirms a stranger's code gives them the account |
 | Heir loses their passkey | The owner can stop the plan and invite them again | After the owner has died, nobody can replace it |
 | Hostile lawyer | They can only confirm. They can't move money or shorten a wait, and a check-in cancels the confirmation | A false confirmation lets a claim start once the silence has passed |
 | Missing lawyer | After the fallback time a claim can start without them | |

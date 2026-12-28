@@ -1,11 +1,10 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { invites } from "@/lib/api";
 import { verificationCode } from "@/lib/encoding";
-import { describe } from "@/lib/errors";
 import type { Accepted, InviteRole } from "@/lib/invite-types";
 import type { Invited } from "@/lib/saved";
-import { useAction } from "./hooks";
+import { useAccepted, useAction } from "./hooks";
 import { Button, ErrorNote, ShareLink } from "./ui";
 
 type Props = {
@@ -18,37 +17,8 @@ type Props = {
 
 export function InvitePerson({ role, invited, onChange, check }: Props) {
   const [name, setName] = useState("");
-  const [accepted, setAccepted] = useState<Accepted | null>(null);
-  const [expired, setExpired] = useState(false);
-  const [pollError, setPollError] = useState<string | null>(null);
+  const { accepted, expired, pollError } = useAccepted(invited?.confirmed ? undefined : invited?.token);
   const { busy, error, run } = useAction();
-  const token = invited?.token;
-  const waiting = Boolean(token) && !invited?.confirmed && !accepted && !expired;
-
-  useEffect(() => {
-    setAccepted(null);
-    setExpired(false);
-    setPollError(null);
-  }, [token]);
-
-  useEffect(() => {
-    if (!token || !waiting) return;
-    let stopped = false;
-    const look = async () => {
-      try {
-        const view = await invites.open(token);
-        if (stopped) return;
-        setAccepted(view.accepted);
-        setExpired(view.expired);
-        setPollError(null);
-      } catch (err) {
-        if (!stopped) setPollError(describe(err));
-      }
-    };
-    void look();
-    const timer = setInterval(look, 4000);
-    return () => { stopped = true; clearInterval(timer); };
-  }, [token, waiting]);
 
   const invite = () => run("invite", async () => {
     const created = await invites.create(role);

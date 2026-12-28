@@ -78,7 +78,10 @@ export default function Home() {
           <p>
             <strong>If it wasn’t backed up, nobody can get you back in, including us.</strong> You couldn’t check
             in or move your money. Once the times in your plan had passed, your heir could still claim it.
-            You can’t add a second passkey yet, so check that backup is on before you start.
+          </p>
+          <p>
+            <strong>So add a backup passkey on a second device.</strong> Either one opens your account by itself.
+            Anyone who can unlock that device can spend your money, so keep it somewhere safe.
           </p>
           <p>
             <strong>If your heir loses their phone</strong> and has no backup, stop your plan and make a new one with a new

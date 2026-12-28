@@ -1,7 +1,7 @@
 import "server-only";
 import { createHmac, randomUUID, timingSafeEqual } from "node:crypto";
 import { StrKey } from "@stellar/stellar-sdk";
-import { getStatus, loadSession, type Status } from "../chain";
+import { getStatus, ownerKeys, type Status } from "../chain";
 import { APP_URL } from "../config";
 import { ChainError } from "../errors";
 import type { PlanRef } from "../invite-types";
@@ -16,7 +16,7 @@ export type Services = {
   store: ReminderStore;
   send: SendMail;
   status: (plan: PlanRef) => Promise<Status>;
-  ownerKey: (account: string) => Promise<string>;
+  ownerKeys: (account: string) => Promise<string[]>;
   /** Signs the links in emails. */
   linkSecret: string;
   /** The only address whose passkeys and links count. */
@@ -33,7 +33,7 @@ export function services(request: Request): Services | null {
     store: supabaseReminders(SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY),
     send: resend(RESEND_API_KEY, EMAIL_FROM),
     status: getStatus,
-    ownerKey: async (account) => (await loadSession(account)).keyData,
+    ownerKeys,
     linkSecret: RELAYER_SECRET,
     origin: APP_URL ? new URL(APP_URL).origin : `http://${request.headers.get("host")}`,
     now: Date.now,
@@ -90,9 +90,9 @@ export async function register(on: Services, { plan, email, at, proof }: Registr
   if (typeof at !== "number" || Math.abs(on.now() - at) > PROOF_LIFETIME_MS) {
     throw new ReminderError("That took too long. Try again.");
   }
-  const key = await on.ownerKey(plan.account);
+  const keys = await on.ownerKeys(plan.account);
   const given = (typeof proof === "object" && proof !== null ? proof : {}) as PasskeyProof;
-  if (!isValidProof(given, key, reminderChallenge(plan, to, at), on.origin)) {
+  if (!keys.some((key) => isValidProof(given, key, reminderChallenge(plan, to, at), on.origin))) {
     throw new ReminderError("Only the plan's owner can set up reminders.");
   }
   await on.status(plan);

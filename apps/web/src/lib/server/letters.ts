@@ -1,7 +1,7 @@
 import "server-only";
 import { createCipheriv, createDecipheriv, hkdfSync, randomBytes } from "node:crypto";
 import { Address, rpc, scValToNative, xdr } from "@stellar/stellar-sdk";
-import { getStatus, loadSession, type Status } from "../chain";
+import { getStatus, ownerKeys, type Status } from "../chain";
 import { APP_URL, POLICY, RPC_URL } from "../config";
 import type { PlanRef } from "../invite-types";
 import { letterChallenge, MAX_LETTER, type LetterAction } from "../letter-types";
@@ -14,7 +14,7 @@ export class LetterError extends Error {}
 export type LetterServices = {
   store: LetterStore;
   status: (plan: PlanRef) => Promise<Status>;
-  ownerKey: (account: string) => Promise<string>;
+  ownerKeys: (account: string) => Promise<string[]>;
   /** The plan whose heir received money in this transaction, or null. */
   claimIn: (hash: string) => Promise<PlanRef | null>;
   key: Buffer;
@@ -29,7 +29,7 @@ export function letterServices(request: Request): LetterServices | null {
   return {
     store: supabaseLetters(SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY),
     status: getStatus,
-    ownerKey: async (account) => (await loadSession(account)).keyData,
+    ownerKeys,
     claimIn,
     key: letterKey(RELAYER_SECRET),
     origin: APP_URL ? new URL(APP_URL).origin : `http://${request.headers.get("host")}`,
@@ -93,13 +93,13 @@ const PROOF_LIFETIME_MS = 5 * 60_000;
 type Proof = { at: unknown; proof: unknown };
 
 function checkProof(
-  on: LetterServices, action: LetterAction, plan: PlanRef, key: string, { at, proof }: Proof, text?: string,
+  on: LetterServices, action: LetterAction, plan: PlanRef, keys: string[], { at, proof }: Proof, text?: string,
 ): void {
   if (typeof at !== "number" || Math.abs(on.now() - at) > PROOF_LIFETIME_MS) {
     throw new LetterError("That took too long. Try again.");
   }
   const given = (typeof proof === "object" && proof !== null ? proof : {}) as PasskeyProof;
-  if (!isValidProof(given, key, letterChallenge(action, plan, at, text), on.origin)) {
+  if (!keys.some((key) => isValidProof(given, key, letterChallenge(action, plan, at, text), on.origin))) {
     throw new LetterError(action === "open" ? "Only the heir can open this letter." : "Only the owner can do this.");
   }
 }
@@ -109,7 +109,7 @@ export async function saveLetter(on: LetterServices, plan: PlanRef, text: unknow
   if (typeof text !== "string" || text.length > MAX_LETTER) {
     throw new LetterError(`Keep your letter under ${MAX_LETTER.toLocaleString("en-GB")} characters.`);
   }
-  checkProof(on, "save", plan, await on.ownerKey(plan.account), proof, text);
+  checkProof(on, "save", plan, await on.ownerKeys(plan.account), proof, text);
   await on.status(plan);
   if (!text.trim()) return on.store.remove(plan);
   await on.store.save({
@@ -118,7 +118,7 @@ export async function saveLetter(on: LetterServices, plan: PlanRef, text: unknow
 }
 
 export async function readOwnLetter(on: LetterServices, plan: PlanRef, proof: Proof): Promise<string> {
-  checkProof(on, "read", plan, await on.ownerKey(plan.account), proof);
+  checkProof(on, "read", plan, await on.ownerKeys(plan.account), proof);
   const row = await on.store.find(plan);
   return row ? unseal(row.sealed, plan, on.key) : "";
 }
@@ -127,7 +127,7 @@ export async function readOwnLetter(on: LetterServices, plan: PlanRef, proof: Pr
 export async function openLetter(on: LetterServices, plan: PlanRef, proof: Proof, hash: unknown): Promise<string> {
   const { heirKey } = await on.status(plan);
   if (!heirKey) throw new LetterError("Only the heir can open this letter.");
-  checkProof(on, "open", plan, heirKey, proof);
+  checkProof(on, "open", plan, [heirKey], proof);
   const row = await on.store.find(plan);
   if (!row) throw new LetterError("There's no letter for this plan.");
   if (!row.released) {

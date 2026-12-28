@@ -1,6 +1,7 @@
 "use client";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { PotPlan } from "@/components/PotPlan";
+import { BackupPasskeys } from "@/components/BackupPasskeys";
 import { NewPot, PotList, potName, type PotNames } from "@/components/Pots";
 import { SignIn } from "@/components/SignIn";
 import { Button } from "@/components/ui";
@@ -37,7 +38,7 @@ export default function PlanPage() {
   }, [refresh]);
 
   const open = useMemo<Session | null>(
-    () => (session ? { account: selected, keyData: session.keyData } : null), [session, selected]);
+    () => (session ? { ...session, account: selected } : null), [session, selected]);
 
   const signIn = (next: Session) => {
     saveSession("owner", next);
@@ -81,6 +82,7 @@ export default function PlanPage() {
           window.scrollTo(0, 0);
         }} />
       )}
+      {pots.length > 0 && <BackupPasskeys session={session} pots={pots} onChanged={refresh} />}
       <Button kind="plain" onClick={signOut}>Sign out on this device</Button>
     </div>
   );

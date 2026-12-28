@@ -53,6 +53,10 @@ export function NewPot({ session, count, onMade }: NewProps) {
   const [name, setName] = useState("");
   const { busy, error, run } = useAction();
   if (count > MAX_POT) return null;
+  // A pot opens with the first passkey, so one made from a backup could never be opened if that's lost.
+  if (session.mainKey) {
+    return <p className="hint">You’re using a backup passkey. To make another pot, sign in with your first one.</p>;
+  }
   const make = () => run("make", async () => {
     const { account } = await post<{ account: string }>("/api/accounts", { keyData: session.keyData, pot: count });
     onMade(account, name.trim());

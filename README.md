@@ -45,7 +45,7 @@ monitor can never move funds. The policy has no admin key and no upgrade functio
 | Email as soon as a claim starts | Live | Tested locally with a stand-in for the email provider. Not yet seen in a real inbox |
 | Family pots, each with its own heir | Working | A browser test on the live site: one heir's claim left the other pot untouched |
 | Legacy letter | Working. Our server enforces it, not the contract | A browser test on the live site, and unit tests for early and wrong readers |
-| Second passkey for a lost phone | Not built | Without a backed-up passkey, an owner can't get back in |
+| Backup passkey for a lost phone | Built, not on the live site yet | A local browser test against testnet: the backup alone opened every pot, checked in and sent money. Not tried on real devices |
 | Activity monitor | The contract supports one. No service runs it | Contract tests only |
 | USDC from other chains | Not built | |
 | Security audit | None | |

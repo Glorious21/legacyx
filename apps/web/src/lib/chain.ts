@@ -4,9 +4,9 @@ import {
 } from "@stellar/stellar-sdk";
 import { post } from "./api";
 import { fromHex, sha256, toHex, type Bytes } from "./bytes";
-import { NETWORK, OWNER_RULE, POLICY, RELAYER, RPC_URL, TOKEN } from "./config";
+import { NETWORK, OWNER_RULE, POLICY, RELAYER, RPC_URL, TOKEN, VERIFIER } from "./config";
 import {
-  addr, bytes, i128, map, none, passkeySigner, struct, sym, u32, u64, vec,
+  addr, bytes, credentialIdOf, i128, map, none, passkeySigner, struct, sym, u32, u64, vec,
 } from "./encoding";
 import { ChainError, messageFor, policyErrorCode } from "./errors";
 import { signDigest, type Session } from "./passkey";
@@ -111,7 +111,12 @@ const seconds = (value: bigint | null | undefined): number | null =>
 const planArgs = ({ account, ruleId }: PlanRef) => [addr(account), u32(ruleId)];
 const onPolicy = (method: string, plan: PlanRef, ...rest: xdr.ScVal[]): Call =>
   ({ contract: POLICY, method, args: [...planArgs(plan), ...rest] });
-const asOwner = (session: Session): As => ({ session, account: session.account, ruleId: OWNER_RULE });
+async function asOwner(session: Session): Promise<As> {
+  if (!session.mainKey) return { session, account: session.account, ruleId: OWNER_RULE };
+  const backup = (await loadRules(session.account)).backups.find(({ keyData }) => keyData === session.keyData);
+  if (!backup) throw new Error("This backup passkey doesn't open this pot, or it was removed.");
+  return { session, account: session.account, ruleId: backup.ruleId };
+}
 
 export async function getStatus(plan: PlanRef): Promise<Status> {
   const raw = await read<RawStatus>(onPolicy("get_status", plan));
@@ -135,7 +140,7 @@ export async function getStatus(plan: PlanRef): Promise<Status> {
 export const getBalance = (account: string): Promise<bigint> =>
   read<bigint>({ contract: TOKEN, method: "balance", args: [addr(account)] });
 
-type RawRule = { id: number; policies: string[]; signers: [string, string, Uint8Array?][] };
+type RawRule = { id: number; context_type: [string, ...unknown[]]; policies: string[]; signers: [string, string, Uint8Array?][] };
 const getRule = (account: string, id: number): Promise<RawRule> =>
   read<RawRule>({ contract: account, method: "get_context_rule", args: [u32(id)] });
 
@@ -146,18 +151,23 @@ export const accountExists = (account: string): Promise<boolean> =>
   });
 
 /** Rebuilds a session from the chain, for someone signing in on a new device. */
-export async function loadSession(account: string): Promise<Session> {
+export async function loadSession(account: string, credentialId?: Bytes): Promise<Session> {
   const missing = "No LegacyX account uses this passkey. Create one, or try another passkey.";
   const rule = await getRule(account, OWNER_RULE).catch((err: unknown) => {
     throw err instanceof ChainError ? new Error(missing) : err;
   });
   const keyData = rule.signers[0]?.[2];
   if (!keyData) throw new Error(missing);
-  return { account, keyData: toHex(keyData) };
+  const mainKey = toHex(keyData);
+  const idOf = (key: string) => toHex(credentialIdOf(fromHex(key)));
+  if (!credentialId || idOf(mainKey) === toHex(credentialId)) return { account, keyData: mainKey };
+  const backup = (await loadRules(account)).backups.find((entry) => idOf(entry.keyData) === toHex(credentialId));
+  if (!backup) throw new Error("This backup passkey was removed, or was never confirmed. Try another passkey.");
+  return { account, keyData: backup.keyData, mainKey };
 }
 
-/** Rule ids only ever go up, so removed rules leave gaps to step over. */
-export async function findPlan(account: string): Promise<PlanRef | null> {
+/** Every rule after the owner's. Ids only ever go up, so removed rules leave gaps to step over. */
+async function* laterRules(account: string): AsyncGenerator<RawRule> {
   const count = await read<number>({ contract: account, method: "get_context_rules_count", args: [] });
   let seen = 1;
   for (let id = OWNER_RULE + 1; seen < count && id < 200; id++) {
@@ -169,10 +179,59 @@ export async function findPlan(account: string): Promise<PlanRef | null> {
       throw err;
     }
     seen += 1;
-    if (rule.policies.includes(POLICY)) return { account, ruleId: id };
+    yield rule;
+  }
+}
+
+export async function findPlan(account: string): Promise<PlanRef | null> {
+  for await (const { id, policies } of laterRules(account)) {
+    if (policies.includes(POLICY)) return { account, ruleId: id };
   }
   return null;
 }
+
+export type Backup = { ruleId: number; keyData: string };
+
+/** The key of a rule that lets one passkey do anything, which is what a backup is. */
+export function backupKey({ context_type: [type], policies, signers }: Omit<RawRule, "id">): string | null {
+  const [kind, verifier, key] = signers[0] ?? [];
+  return type === "Default" && policies.length === 0 && signers.length === 1 &&
+    kind === "External" && verifier === VERIFIER && key ? toHex(key) : null;
+}
+
+export async function loadRules(account: string): Promise<{ plan: PlanRef | null; backups: Backup[] }> {
+  let plan: PlanRef | null = null;
+  const backups: Backup[] = [];
+  for await (const rule of laterRules(account)) {
+    if (rule.policies.includes(POLICY)) plan ??= { account, ruleId: rule.id };
+    const keyData = backupKey(rule);
+    if (keyData) backups.push({ ruleId: rule.id, keyData });
+  }
+  return { plan, backups };
+}
+
+/** Every passkey that may act as the account's owner. */
+export async function ownerKeys(account: string): Promise<string[]> {
+  const [{ keyData }, { backups }] = await Promise.all([loadSession(account), loadRules(account)]);
+  return [keyData, ...backups.map((backup) => backup.keyData)];
+}
+
+/**
+ * A backup gets a rule of its own. A second signer on the owner's rule would mean both
+ * passkeys had to sign everything, so losing either would lock the owner out.
+ */
+export async function addBackup(session: Session, keyData: string): Promise<{ ruleId: number; hash: string }> {
+  const { hash, returnValue } = await write({
+    contract: session.account,
+    method: "add_context_rule",
+    args: [vec([sym("Default")]), nativeToScVal("backup"), none(), vec([passkeySigner(fromHex(keyData))]), map([])],
+  }, await asOwner(session));
+  if (!returnValue) throw new ChainError(messageFor(null));
+  return { ruleId: (scValToNative(xdr.ScVal.fromXdr(returnValue, "base64")) as { id: number }).id, hash };
+}
+
+export const removeBackup = async (session: Session, ruleId: number) =>
+  write({ contract: session.account, method: "remove_context_rule", args: [u32(ruleId)] }, await asOwner(session));
 
 export async function createPlan(
   session: Session, heirKeyData: string, settings: PlanSettings,
@@ -193,24 +252,24 @@ export async function createPlan(
       vec([sym("CallContract"), addr(TOKEN)]), nativeToScVal("heir"), none(),
       vec([passkeySigner(fromHex(heirKeyData))]), map([[addr(POLICY), params]]),
     ],
-  }, asOwner(session));
+  }, await asOwner(session));
   if (!returnValue) throw new ChainError(messageFor(null));
   const rule = scValToNative(xdr.ScVal.fromXdr(returnValue, "base64")) as { id: number };
   return { plan: { account: session.account, ruleId: rule.id }, hash };
 }
 
-export const checkIn = (session: Session, plan: PlanRef) =>
-  write(onPolicy("check_in", plan), asOwner(session));
+export const checkIn = async (session: Session, plan: PlanRef) =>
+  write(onPolicy("check_in", plan), await asOwner(session));
 
-export const setLawyer = (session: Session, plan: PlanRef, lawyer: string | null) =>
-  write(onPolicy("set_attester", plan, lawyer ? addr(lawyer) : none()), asOwner(session));
+export const setLawyer = async (session: Session, plan: PlanRef, lawyer: string | null) =>
+  write(onPolicy("set_attester", plan, lawyer ? addr(lawyer) : none()), await asOwner(session));
 
-export const removePlan = (session: Session, plan: PlanRef) =>
-  write({ contract: plan.account, method: "remove_context_rule", args: [u32(plan.ruleId)] }, asOwner(session));
+export const removePlan = async (session: Session, plan: PlanRef) =>
+  write({ contract: plan.account, method: "remove_context_rule", args: [u32(plan.ruleId)] }, await asOwner(session));
 
 /** The lawyer signs with their own account. */
-export const attest = (session: Session, plan: PlanRef) =>
-  write(onPolicy("attest", plan), asOwner(session));
+export const attest = async (session: Session, plan: PlanRef) =>
+  write(onPolicy("attest", plan), await asOwner(session));
 
 export const startClaim = (plan: PlanRef) => write(onPolicy("start_claim", plan));
 
@@ -221,5 +280,5 @@ const transfer = (from: string, to: string, amount: bigint): Call =>
 export const claim = (session: Session, plan: PlanRef, amount: bigint) =>
   write(transfer(plan.account, session.account, amount), { session, account: plan.account, ruleId: plan.ruleId });
 
-export const sendFunds = (session: Session, to: string, amount: bigint) =>
-  write(transfer(session.account, to, amount), asOwner(session));
+export const sendFunds = async (session: Session, to: string, amount: bigint) =>
+  write(transfer(session.account, to, amount), await asOwner(session));

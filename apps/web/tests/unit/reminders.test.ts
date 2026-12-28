@@ -54,7 +54,7 @@ beforeEach(() => {
       mails.push(mail);
     },
     status: async () => status(),
-    ownerKey: async () => owner.keyData,
+    ownerKeys: async () => [owner.keyData],
     linkSecret: "test",
     origin: ORIGIN,
     now: () => (START + days * DAY) * 1000,

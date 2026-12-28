@@ -1,8 +1,8 @@
-import type { Accepted, InviteRole, PlanRef } from "./invite-types";
+import type { Accepted, InviteKind, PlanRef } from "./invite-types";
 import type { Session } from "./passkey";
 
 /** Sessions hold no secrets: signing always needs the passkey itself. */
-type Role = "owner" | InviteRole;
+type Role = "owner" | InviteKind;
 
 export type Invited = { name: string; token: string; ownerKey: string; confirmed?: Accepted };
 export type Draft = {
@@ -41,6 +41,11 @@ export const loadDraft = (pot: string) => ({ ...EMPTY_DRAFT, ...readJson<Partial
 export const saveDraft = (draft: Draft, pot: string) => write(draftName(pot), draft);
 export const loadPotNames = () => readJson<Record<string, string>>("legacyx.pots") ?? {};
 export const savePotNames = (names: Record<string, string>) => write("legacyx.pots", names);
+
+/** A backup link that hasn't been confirmed yet. */
+export type PendingBackup = { token: string; ownerKey: string };
+export const loadPendingBackup = () => readJson<PendingBackup>("legacyx.pending-backup");
+export const savePendingBackup = (pending: PendingBackup | null) => write("legacyx.pending-backup", pending);
 
 /** The transaction in which this heir received a plan's money. */
 const claimName = ({ account, ruleId }: PlanRef) => `legacyx.claim.${account}.${ruleId}`;

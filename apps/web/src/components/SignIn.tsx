@@ -16,7 +16,10 @@ type Props = { onSession: (session: Session) => void; allowCreate?: boolean };
 export function SignIn({ onSession, allowCreate = false }: Props) {
   const { busy, error, run } = useAction();
   const create = () => run("create", async () => onSession(await openAccount("LegacyX owner")));
-  const existing = () => run("find", async () => onSession(await loadSession(await findAccount())));
+  const existing = () => run("find", async () => {
+    const { account, credentialId } = await findAccount();
+    onSession(await loadSession(account, credentialId));
+  });
   return (
     <div className="stack">
       <ErrorNote>{error}</ErrorNote>

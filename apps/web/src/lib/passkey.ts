@@ -1,9 +1,15 @@
-import { fromHex, toHex, type Bytes } from "./bytes";
+import { StrKey } from "@stellar/stellar-sdk";
+import { fromHex, toHex, utf8, type Bytes } from "./bytes";
 import { accountAddress, bytes, credentialIdOf, keyDataFrom, rawSignature, struct } from "./encoding";
 import { APP_URL, RELAYER } from "./config";
 import type { PasskeyProof } from "./reminder-types";
 
-export type Session = { account: string; keyData: string };
+export type Session = {
+  account: string;
+  keyData: string;
+  /** Set when `keyData` is a backup: the account's first passkey, which its pots are numbered from. */
+  mainKey?: string;
+};
 
 export class PasskeyError extends Error {}
 
@@ -27,14 +33,15 @@ function requireSupport() {
   }
 }
 
-export async function createPasskey(name: string): Promise<{ keyData: string }> {
+/** `account` is for a backup. The passkey remembers it, as its address can't be worked out from the key. */
+export async function createPasskey(name: string, account?: string): Promise<{ keyData: string }> {
   requireSupport();
   let credential: Credential | null;
   try {
     credential = await navigator.credentials.create({
       publicKey: {
         rp: { id: passkeyDomain(location.hostname), name: "LegacyX" },
-        user: { id: crypto.getRandomValues(new Uint8Array(32)), name, displayName: name },
+        user: { id: account ? utf8(account) : crypto.getRandomValues(new Uint8Array(32)), name, displayName: name },
         challenge: crypto.getRandomValues(new Uint8Array(32)),
         pubKeyCredParams: [{ type: "public-key", alg: -7 }],
         authenticatorSelection: { residentKey: "required", userVerification: "required" },
@@ -74,9 +81,15 @@ async function assert(challenge: Bytes, credentialId?: Bytes): Promise<PublicKey
 }
 
 /** Finds the account behind a passkey already saved on this device. */
-export async function findAccount(): Promise<string> {
+export async function findAccount(): Promise<{ account: string; credentialId: Bytes }> {
   const credential = await assert(crypto.getRandomValues(new Uint8Array(32)));
-  return accountAddress(new Uint8Array(credential.rawId), RELAYER);
+  const credentialId = new Uint8Array(credential.rawId);
+  const { userHandle } = credential.response as AuthenticatorAssertionResponse;
+  const remembered = userHandle ? new TextDecoder().decode(userHandle) : "";
+  return {
+    account: StrKey.isValidContract(remembered) ? remembered : accountAddress(credentialId, RELAYER),
+    credentialId,
+  };
 }
 
 async function answer(session: Session, digest: Bytes): Promise<AuthenticatorAssertionResponse> {
