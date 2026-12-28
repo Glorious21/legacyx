@@ -209,7 +209,7 @@ Windows. A different Rust version or system may produce a different file.
 | Part | State | How it was tested |
 |---|---|---|
 | Policy contract | On testnet | 35 contract tests and a scripted testnet run |
-| Web app | Live at [legacyx.lifestyle](https://legacyx.lifestyle) | 155 unit tests and 19 browser tests. On this version 18 passed on a local build, and the letter, budget planner and home page tests passed on the live site |
+| Web app | Live at [legacyx.lifestyle](https://legacyx.lifestyle) | 155 unit tests and 19 browser tests. On this version 18 passed on a local build. The letter test needs a database, and last passed on the live site with the version before this |
 | Passkeys | Working | Chromium's virtual passkey device, and by hand on a phone |
 | Budget planner, funds, letters and backup passkeys | Working | Browser tests on the live site. Not tried on real devices yet |
 | Email reminders | Working | A real reminder arrived after a check started by hand. The daily check hasn't been seen running by itself |
