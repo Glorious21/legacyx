@@ -35,7 +35,7 @@ monitor can never move funds. The policy has no admin key and no upgrade functio
 | Part | State | How it was tested |
 |---|---|---|
 | Policy contract | Built, on testnet | 35 local tests, and a [scripted testnet run](docs/evidence/testnet-claim.json) with six refused actions |
-| Web app | Live at [legacyx.lifestyle](https://legacyx.lifestyle) | 16 browser tests on the live site, and 122 unit tests |
+| Web app | Live at [legacyx.lifestyle](https://legacyx.lifestyle) | 18 browser tests on the live site, and 143 unit tests |
 | Full claim, with a lawyer, a veto and a lock date | Working | Browser tests, with [transaction hashes](docs/evidence/live-claim.json) |
 | USDC | Working with testnet USDC only | Full claims in the browser, with [transaction hashes](docs/evidence/usdc-claim.json) |
 | Passkeys | Working | Chromium's virtual passkey device, and by hand on a phone |

@@ -43,8 +43,13 @@ transaction hash. Each one was matched to the policy's own error code.
 ## From the 28 Dec review
 
 Live since 28 Dec. The first live run passed 12 of 18 browser tests: the other six timed out because
-testnet was full and our transactions were dropped. The fix, on `fix/busy-network`, passes all 18 locally on
-testnet with 143 unit tests. It is not live yet.
+testnet was busy and our transactions were dropped. After the fix below, all 18 pass at
+https://legacyx.lifestyle with testnet USDC, along with 143 unit tests. Hashes from that run:
+
+- Claim with a lawyer: `7fc523f06dc65140f34d697fd534a5c06c5e74f7d238b5a684570f2632e6acfe`
+- Claim after a backup passkey was added and removed: `134cdf1882eaf85f0fc694e9b69e7028186976f6a80e90cffa5a3f576d59db14`
+
+What changed:
 
 - Email links open the pot they are about
 - The heir and the lawyer can't be the same account, whichever is confirmed first
@@ -53,7 +58,7 @@ testnet with 143 unit tests. It is not live yet.
 - An heir can send the money on from the page where they received it
 - A warning on the plan page while reminders are off
 - A content security policy
-- On `fix/busy-network`: a higher network fee bid, and dropped transactions sent again
+- A higher network fee bid, and dropped transactions sent again
 
 ## Not proven yet
 
