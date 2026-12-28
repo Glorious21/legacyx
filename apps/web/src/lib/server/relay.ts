@@ -3,10 +3,11 @@ import {
   type Account, Address, BASE_FEE, Keypair, Operation, TransactionBuilder, rpc, xdr,
 } from "@stellar/stellar-sdk";
 import { fromHex } from "../bytes";
-import { getBalance } from "../chain";
+import { FORWARDER, TRANSMITTER } from "../cctp";
+import { getBalance, isNonceUsed } from "../chain";
 import { NETWORK, RELAYER, RPC_URL, TOKEN } from "../config";
 import {
-  accountAddress, accountSalt, accountWasmHash, addr, credentialIdOf, i128, map, passkeySigner, vec,
+  accountAddress, accountSalt, accountWasmHash, addr, bytes, credentialIdOf, i128, map, passkeySigner, vec,
 } from "../encoding";
 import { ChainError, messageFor, policyErrorCode } from "../errors";
 import { channelKeys, withChannel } from "./channels";
@@ -160,3 +161,14 @@ export async function sendTestFunds(account: string): Promise<Sent> {
     source: RELAYER,
   }), ourOwnCall);
 }
+
+export const isMinted = (nonce: Uint8Array): Promise<boolean> => isNonceUsed(TRANSMITTER, nonce);
+
+/** Turns a message Circle has signed into USDC in the account it names. */
+export const mintAndForward = (message: Uint8Array, attestation: Uint8Array): Promise<Sent> =>
+  send(Operation.invokeContractFunction({
+    contract: FORWARDER,
+    function: "mint_and_forward",
+    args: [bytes(message), bytes(attestation)],
+    source: RELAYER,
+  }), checkAuth);

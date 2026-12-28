@@ -47,6 +47,10 @@ export type PendingBackup = { token: string; ownerKey: string };
 export const loadPendingBackup = () => readJson<PendingBackup>("legacyx.pending-backup");
 export const savePendingBackup = (pending: PendingBackup | null) => write("legacyx.pending-backup", pending);
 
+/** A transfer from Base that hasn't arrived yet, by the account it is for. */
+export const loadBring = (account: string) => readJson<string>(`legacyx.bring.${account}`);
+export const saveBring = (account: string, hash: string | null) => write(`legacyx.bring.${account}`, hash);
+
 /** The transaction in which this heir received a plan's money. */
 const claimName = ({ account, ruleId }: PlanRef) => `legacyx.claim.${account}.${ruleId}`;
 export const loadClaim = (plan: PlanRef) => readJson<string>(claimName(plan));

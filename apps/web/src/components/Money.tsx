@@ -1,9 +1,11 @@
 "use client";
+import Link from "next/link";
 import { useState } from "react";
 import { StrKey } from "@stellar/stellar-sdk";
 import { post } from "@/lib/api";
 import { sendFunds } from "@/lib/chain";
-import { TOKEN_LABEL } from "@/lib/config";
+import { STELLAR_USDC } from "@/lib/cctp";
+import { TOKEN, TOKEN_LABEL } from "@/lib/config";
 import { amount, parseAmount } from "@/lib/format";
 import type { Session } from "@/lib/passkey";
 import { useAction } from "./hooks";
@@ -47,6 +49,7 @@ export function Money({ session, balance, shortcuts, onChanged }: Props) {
       <Button kind="plain" onClick={getFunds} disabled={busy !== null} working={busy === "funds" && "Adding…"}>
         Add {TOKEN_LABEL} to try this out
       </Button>
+      {TOKEN === STELLAR_USDC && <Link href={`/bring/${session.account}`}>Bring USDC from Base</Link>}
       <details>
         <summary>Send money</summary>
         <div className="stack">

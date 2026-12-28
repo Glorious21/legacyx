@@ -140,6 +140,10 @@ export async function getStatus(plan: PlanRef): Promise<Status> {
 export const getBalance = (account: string): Promise<bigint> =>
   read<bigint>({ contract: TOKEN, method: "balance", args: [addr(account)] });
 
+/** Whether Stellar has already accepted this message from another network. */
+export const isNonceUsed = (transmitter: string, nonce: Uint8Array): Promise<boolean> =>
+  read<boolean>({ contract: transmitter, method: "is_nonce_used", args: [bytes(nonce)] });
+
 type RawRule = { id: number; context_type: [string, ...unknown[]]; policies: string[]; signers: [string, string, Uint8Array?][] };
 const getRule = (account: string, id: number): Promise<RawRule> =>
   read<RawRule>({ contract: account, method: "get_context_rule", args: [u32(id)] });
