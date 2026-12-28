@@ -11,7 +11,7 @@
   --border-strong: rgb(255 255 255 / 0.2);
   --text: #f4f1ea;
   --muted: #a7a6b4;
-  --faint: #74737f;
+  --faint: #9a99a7;
   --gold: #e8b54a;
   --gold-light: #f6d68a;
   --gold-glow: color-mix(in srgb, var(--gold) 32%, transparent);
