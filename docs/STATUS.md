@@ -35,8 +35,10 @@ transaction hash. Each one was matched to the policy's own error code.
   - Claim that opened a letter: `481fbda3f983bfc36340848179f82c497143a3a99e2882780c1a243b5961487e`
   - Claim on one of two pots: `4a85b245ef6b1b7181573861110e624e294f6a56820934462a9094aa9b2eaa1b`
 
-- On the `feat/backup-passkey` branch, not yet on the live site: a backup passkey. All 16 browser tests
-  pass locally against testnet, along with 122 unit tests
+- A backup passkey is live. All 16 browser tests pass at https://legacyx.lifestyle, along with 122 unit
+  tests. Hashes from that run:
+  - Backup added: `e3561aea900de3ae3446ef90e03751033c2c7b99203b272b55076e2c5821bd38`
+  - Check-in signed by the backup alone: `ab4d9908c327bb59fd1beeaa8b456e6d40855df0e969d4d4d7bffcad6071529a`
 
 ## Not proven yet
 
