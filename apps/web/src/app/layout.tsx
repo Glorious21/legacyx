@@ -31,18 +31,18 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         </header>
         <main id="main">{children}</main>
         <footer className="foot">
-          <div className="foot-about">
+          <div className="foot-main">
             <Link href="/" className="brand">LegacyX</Link>
-            <p>
-              LegacyX runs on Stellar’s test network with test money. It has not been audited. It is
-              not a will, and a lawyer’s confirmation here is not legal proof of death.
-            </p>
+            <nav aria-label="Footer" className="foot-links">
+              <Link href="/#how">How it works</Link>
+              <Link href="/plan">My plan</Link>
+              <Link href="/find">For heirs and lawyers</Link>
+            </nav>
           </div>
-          <nav aria-label="More" className="foot-links">
-            <Link href="/plan">My plan</Link>
-            <Link href="/find">Chosen as an heir or lawyer? Find your plan</Link>
-            <a href="https://github.com/Glorious21/legacyx">Read the code</a>
-          </nav>
+          <div className="foot-base">
+            <p>© 2026 LegacyX</p>
+            <p>Testnet only. Not audited. Not a will or legal proof of death.</p>
+          </div>
         </footer>
       </body>
     </html>
