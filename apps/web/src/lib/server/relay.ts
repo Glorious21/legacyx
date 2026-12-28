@@ -16,10 +16,13 @@ import { BUSY, retryWhileBusy } from "./retry";
 
 const server = new rpc.Server(RPC_URL);
 /**
- * The most we bid for a place in a ledger, 0.001 XLM. The minimum bid is left waiting whenever
- * testnet is busy, and could make an owner's check-in miss its deadline. Quiet ledgers charge less.
+ * The most we bid for a place in a ledger, 0.2 XLM. On busy testnet days most bids are 0.1 XLM, and
+ * lower ones can be dropped, which could make an owner's check-in miss its deadline. The network
+ * charges less than this when there is room.
  */
-const INCLUSION_FEE = "10000";
+const INCLUSION_FEE = "2000000";
+/** Short, so that one lost transaction still leaves time to send another. */
+const LIFETIME_SECONDS = 30;
 /** 5 XLM. Normal calls cost well under 1. */
 const MAX_FEE = 50_000_000n;
 /** Leaves time to confirm the transaction within the routes' 120 second limit. */
@@ -64,7 +67,7 @@ async function trySend(
   if (!source) return BUSY;
   const tx = new TransactionBuilder(source, { fee: INCLUSION_FEE, networkPassphrase: NETWORK })
     .addOperation(operation)
-    .setTimeout(60)
+    .setTimeout(LIFETIME_SECONDS)
     .build();
   const sim = await server.simulateTransaction(tx).catch((err: unknown): typeof BUSY => {
     if ((err as { code?: number }).code === RPC_QUEUE_FULL) return BUSY;
@@ -86,8 +89,9 @@ async function trySend(
     return BUSY;
   }
   if (sent.status === "ERROR") throw new ChainError(messageFor(null));
-  const done = await confirm(sent.hash, BigInt(ready.sequence), networkLookups(server, channel));
-  if (done === "replaced") return BUSY;
+  const done = await confirm(
+    sent.hash, BigInt(ready.sequence), Number(ready.timeBounds?.maxTime), networkLookups(server, channel, ready));
+  if (done === "lost") return BUSY;
   if (done === "unknown") {
     throw new ChainError("The network is slow to confirm this. Reload in a minute to see if it went through.");
   }

@@ -35,9 +35,10 @@
 - **Finding a plan needs no signature.** `/find` asks our server which plans invited an account. Stellar
   already shows everyone who a plan names, so a second passkey prompt would protect nothing. The page
   then checks every answer against Stellar.
-- **We bid 10,000 for a place in a ledger, not the minimum 100.** During a busy spell on 28 Dec 2026, seven
-  browser tests timed out waiting for transactions. With the higher bid the same tests passed. It
-  is a cap of 0.001 XLM, and quiet ledgers charge less.
+- **We bid up to 0.2 XLM for a place in a ledger, and resend.** On 28 Dec 2026 testnet's ledgers were
+  full and most bids were 0.1 XLM. Our low bids were dropped, and browser tests timed out. The relayer now
+  bids more, sends a waiting transaction again every few seconds, and makes a new one only after the old
+  one has expired and can't land. The network charges less than the bid when there is room.
 - **Changing the heir means stopping the plan and making a new one.** The policy reads the heir
   from the account rule, so the two can never disagree.
 - **Pushing to GitHub doesn't deploy.** The site is deployed from `apps/web` with the Vercel CLI after the

@@ -23,7 +23,7 @@ Testnet prototype. Nobody outside the project has reviewed or audited it.
 | An owner with several pots checks in to the wrong one | The link in each email opens the pot it is about | The owner still has to read which pot is open |
 | Heir or lawyer loses their link | They can find the plan at `/find` with their passkey | This uses our invite records. If those are lost, they need the plan's address, which is public on Stellar |
 | A script is slipped into a page | A content security policy stops it loading code from elsewhere or sending data to another site | The policy allows inline scripts, which Next.js needs. A passkey prompt doesn't show what is being signed |
-| Testnet is busy when an owner checks in | We bid above the minimum network fee, so our transactions aren't the first left waiting | A long outage near the deadline could still make a check-in late. Real plans leave at least 7 days to cancel |
+| Testnet is busy when an owner checks in | We bid more than most, resend a dropped transaction, and replace an expired one once | A long outage near the deadline could still make a check-in late. Real plans leave at least 7 days to cancel |
 | One heir empties another heir's pot | Each pot is its own account, so a claim can only reach the money in that pot | The owner has to check in to every pot. Missing one lets a claim start on it |
 | Someone reads the letter early | The server gives it only to the heir's passkey, and only after a transaction where our policy contract let that heir take money | See "Who can read a letter" |
 | The letter is lost | Nothing | It is stored only in our database. Losing the database or the relayer's secret loses it. The money doesn't depend on it |

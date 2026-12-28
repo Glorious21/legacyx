@@ -40,9 +40,11 @@ transaction hash. Each one was matched to the policy's own error code.
   - Backup added: `e3561aea900de3ae3446ef90e03751033c2c7b99203b272b55076e2c5821bd38`
   - Check-in signed by the backup alone: `ab4d9908c327bb59fd1beeaa8b456e6d40855df0e969d4d4d7bffcad6071529a`
 
-## Built and tested locally, not on the live site
+## From the 28 Dec review
 
-On the local branch `fix/product-review`. All 18 browser tests pass there on testnet, with 140 unit tests.
+Live since 28 Dec. The first live run passed 12 of 18 browser tests: the other six timed out because
+testnet was full and our transactions were dropped. The fix, on `fix/busy-network`, passes all 18 locally on
+testnet with 143 unit tests. It is not live yet.
 
 - Email links open the pot they are about
 - The heir and the lawyer can't be the same account, whichever is confirmed first
@@ -51,7 +53,7 @@ On the local branch `fix/product-review`. All 18 browser tests pass there on tes
 - An heir can send the money on from the page where they received it
 - A warning on the plan page while reminders are off
 - A content security policy
-- A higher network fee bid, so transactions aren't left waiting when testnet is busy
+- On `fix/busy-network`: a higher network fee bid, and dropped transactions sent again
 
 ## Not proven yet
 
