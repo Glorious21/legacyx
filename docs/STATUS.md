@@ -17,7 +17,7 @@ transaction hash. Each one was matched to the policy's own error code.
   a lawyer, a veto, spending, signing in again, stopping a plan, a reused invite link, adding,
   replacing and removing a lawyer, and a lock date that outlasts the waiting period
 - Fees paid by accounts the app's relayer controls. The heir's account held no XLM before the claim
-- Live at https://legacyx.lifestyle, with invites on Supabase. All 12 browser tests pass there,
+- Live at https://legacyx.lifestyle, with invites on Supabase. Browser tests pass there,
   including a claim that pays the heir. `docs/evidence/live-claim.json` has hashes from the same
   tests at the earlier address
 - The earlier address, https://legacyx-app.vercel.app, stays up as a backup with its own passkeys
@@ -29,12 +29,17 @@ transaction hash. Each one was matched to the policy's own error code.
   reminded as the deadline nears, when it passes, and when a claim starts. The project owner
   received a real confirmation and a real reminder from the live site
 
-- On the `feat/family-pots` branch, tested locally against testnet and not yet on the live site:
-  claim alerts by email as soon as a claim starts, family pots, and the legacy letter. All 15 browser
-  tests and 114 unit tests pass there. The alert was tested with a stand-in for the email provider
+- Family pots and the legacy letter are live, and all 15 browser tests pass at
+  https://legacyx.lifestyle with testnet USDC. Hashes from that run:
+  - Claim with a lawyer: `54dca46eb771639cc4e082119d8539a0840a305a3fc10b5e2d176336f8a26a8d`
+  - Claim that opened a letter: `481fbda3f983bfc36340848179f82c497143a3a99e2882780c1a243b5961487e`
+  - Claim on one of two pots: `4a85b245ef6b1b7181573861110e624e294f6a56820934462a9094aa9b2eaa1b`
 
 ## Not proven yet
 
+- The email sent as soon as a claim starts arriving in a real inbox. It is live, but was tested only
+  with a stand-in for the email provider
+- Pots and letters on a real phone
 - The daily check sending a reminder by itself. The reminder above came from "Run check now"
 
 
