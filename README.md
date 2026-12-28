@@ -1,20 +1,22 @@
-![LegacyX: if you stop being here, your family can open your wallet](docs/images/banner.png)
+![LegacyX: build your wealth, own your future, leave your legacy](docs/images/banner.png)
 
 # LegacyX
 
-LegacyX passes your USDC on Stellar to someone you choose if you go silent. Until then only you can
-move it, and they need no seed phrase.
+**Build your wealth. Own your future. Leave your legacy.**
+
+LegacyX lets you split your income into funds on Stellar that only your passkey can open, and choose who
+receives each one if you stop checking in.
 
 **[Try it live](https://legacyx.lifestyle)** · [Run it locally](#how-to-run) · [Check the proof](#proof) · [Threat model](docs/THREAT_MODEL.md)
 
 **Testnet only. Not audited. Do not use it with real money.** LegacyX is not a will, and a lawyer's
-confirmation in the app is not legal proof of death.
+confirmation in the app is not legal proof of anything.
 
 Built for **Stellar Hacks: Full Orbit**, 27 to 29 December 2026.
 
 | At a glance | |
 |---|---|
-| What it is | An inheritance plan for a Stellar smart account, enforced by a contract |
+| What it is | A budget planner and beneficiary plan for USDC in your own Stellar smart account. A contract enforces the plan |
 | Who it's for | People who hold USDC themselves and have family who don't use crypto |
 | How it's safe | The money stays in the owner's own account. The contract has no admin key and no upgrade function |
 | Proof | A deployed contract that matches this source, and [transactions you can open](#proof) |
@@ -25,7 +27,7 @@ Built for **Stellar Hacks: Full Orbit**, 27 to 29 December 2026.
 
 ## The problem
 
-Money you hold yourself has one key, and that key is yours. If you die or can't act, your family may
+Money you hold yourself has one key, and that key is yours. If you can no longer act for yourself, your family may
 know the money exists and still have no way to reach it.
 
 Each way around this has a cost. Share the seed phrase, and whoever has it can spend today. Write it
@@ -34,12 +36,14 @@ it yourself.
 
 ## How it works
 
-Say Ngozi keeps USDC for her daughter, Ada.
+Say Ngozi is paid in USDC and has a daughter, Ada. She makes a fund for rent and one for Ada, enters her
+income, gives each fund a share, and moves the money with her passkey. Then she plans who benefits from
+Ada's fund:
 
 1. **Ngozi makes a plan.** She sends Ada a link. Ada saves a passkey on her phone, and both compare a
    six-digit code.
 2. **Ngozi checks in** at least every 90 days. It is one button.
-3. **She goes quiet.** After 90 days a claim can start. If she named a lawyer, the lawyer must confirm
+3. **She stops checking in.** After 90 days a claim can start. If she named a lawyer, the lawyer must confirm
    first. If the lawyer never answers, a longer wait applies.
 4. **A 30-day waiting period begins.** Ngozi can still cancel the claim by checking in.
 5. **Ada receives the USDC** with her fingerprint. She pays no fee and never needs XLM.
@@ -49,9 +53,9 @@ Ngozi chooses these times herself. She can also lock the money until a date, suc
 ```mermaid
 stateDiagram-v2
     Active: Checked in
-    Silent: Gone quiet
+    Silent: Check-in missed
     Waiting: Waiting period
-    Open: Heir can receive
+    Open: Beneficiary can receive
     [*] --> Active
     Active --> Silent: no check-in for the time she chose
     Silent --> Waiting: lawyer confirms, claim starts
@@ -59,15 +63,17 @@ stateDiagram-v2
     Silent --> Active: owner checks in
     Waiting --> Active: owner checks in
     Open --> Active: owner checks in
-    Open --> [*]: heir receives the USDC
+    Open --> [*]: beneficiary receives the USDC
 ```
 
 ![The LegacyX home page, with an example plan you can move through day by day](docs/images/home.png)
 
 ### What else it does
 
-- **Pots.** One passkey can open several, each with its own money, heir and check-in.
-- **A letter for the heir.** It opens after they receive the money. Our server enforces this, not the
+- **A budget planner.** Enter a salary or other income, choose a percentage for each fund, and move each
+  share. The income must already be in your account: LegacyX can't collect it from an employer or bank.
+- **Funds.** One passkey can open up to six, each with its own money, beneficiary and check-in.
+- **A letter for the beneficiary.** It opens after they receive the money. Our server enforces this, not the
   contract, and [whoever runs the server could read it](docs/THREAT_MODEL.md#who-can-read-a-letter).
 - **A backup passkey** on a second device, in case the first is lost.
 - **Email reminders** when a check-in is due and when a claim starts.
@@ -76,7 +82,8 @@ stateDiagram-v2
 
 Dead man's switches already exist. In LegacyX the money never moves into an escrow contract. It stays in
 the owner's own smart account, where they can spend it at any time. The plan is a policy attached to that
-account, and it decides one thing: whether the heir's passkey is good enough to transfer that token yet.
+account, and it decides one thing: whether the beneficiary's passkey is good enough to transfer that
+token yet. The contract's code calls the beneficiary the heir.
 
 ### What it uses from Stellar
 
@@ -105,9 +112,9 @@ starts the app. Open http://localhost:3000 on the same computer, because passkey
 **See a whole claim in about three minutes:**
 
 1. Press **Make a plan**, save a passkey and add test money.
-2. Make an invite link for the heir and open it in another browser. Save a passkey there too.
+2. Make an invite link for the beneficiary and open it in another browser. Save a passkey there too.
 3. Compare the codes, tick **Demo timing** and start the plan.
-4. Wait a minute without checking in, then start the claim from the heir's page. A minute later the heir
+4. Wait a minute without checking in, then start the claim from the beneficiary's page. A minute later they
    can receive the money.
 
 Locally the money is test XLM, because it is free. Letters and email reminders stay hidden until you add
@@ -134,7 +141,7 @@ The database tables are in [`services/supabase`](services/supabase).
 
 ```bash
 npm run typecheck                    # in apps/web
-npm test                             # 147 unit tests
+npm test                             # 152 unit tests
 npx playwright install chromium      # once
 npm run build && npm run test:e2e    # browser tests, using real testnet transactions
 ```
@@ -149,8 +156,8 @@ cargo test                           # in the top folder: 35 contract tests
 
 | Claim | Where to check |
 |---|---|
-| The heir can't take money before a claim, during the waiting period or before the lock date | `enforce` in [`lib.rs`](contracts/inheritance-policy/src/lib.rs), and [its tests](contracts/inheritance-policy/src/test.rs) |
-| The heir can only transfer the plan's token out of that account | `parse_transfer` in [`lib.rs`](contracts/inheritance-policy/src/lib.rs) |
+| The beneficiary can't take money before a claim, during the waiting period or before the lock date | `enforce` in [`lib.rs`](contracts/inheritance-policy/src/lib.rs), and [its tests](contracts/inheritance-policy/src/test.rs) |
+| The beneficiary can only transfer the plan's token out of that account | `parse_transfer` in [`lib.rs`](contracts/inheritance-policy/src/lib.rs) |
 | A check-in cancels any claim | `check_in` in [`lib.rs`](contracts/inheritance-policy/src/lib.rs), and [a veto on testnet](https://stellar.expert/explorer/testnet/tx/5100d549aa2aa11fc7773eefb803497a940cc11ea387afb91bcf7c3166cb9c0f) |
 | The contract has no admin key and no upgrade function | The whole of [`lib.rs`](contracts/inheritance-policy/src/lib.rs) |
 | The relayer sends only LegacyX transactions, and can't be made to spend its own money | [`relay-guard.ts`](apps/web/src/lib/server/relay-guard.ts), and [its tests](apps/web/tests/unit/relay-guard.test.ts) |
@@ -168,19 +175,20 @@ One claim with testnet USDC, from start to finish on 27 December, made by the br
 | 22:08:05 | The plan starts | [`5014da3d`](https://stellar.expert/explorer/testnet/tx/5014da3d0b59547488cd5ce784d4b282423b13e7b221f55924694b922b60ef6c) |
 | 22:08:45 | The lawyer confirms | [`3473b35a`](https://stellar.expert/explorer/testnet/tx/3473b35a151340057bad584f024fe50b1c129acb6f104fc59646e41172c638b7) |
 | 22:08:55 | The claim starts | [`91d3c161`](https://stellar.expert/explorer/testnet/tx/91d3c161a81c811aff7983576522082a81f25662d287e46c28837fa3d1449125) |
-| 22:09:25 | The heir receives 10 USDC | [`269d31cd`](https://stellar.expert/explorer/testnet/tx/269d31cd35dce7c72c4e8a19c4d3e0db512a266ac07437e51395715e8b6b6c46) |
+| 22:09:25 | The beneficiary receives 10 USDC | [`269d31cd`](https://stellar.expert/explorer/testnet/tx/269d31cd35dce7c72c4e8a19c4d3e0db512a266ac07437e51395715e8b6b6c46) |
 
 More from the live site, all with testnet USDC on 28 December:
 
 | What happened | Transaction |
 |---|---|
-| An heir receives 1 USDC after a lawyer confirms | [`7fc523f0`](https://stellar.expert/explorer/testnet/tx/7fc523f06dc65140f34d697fd534a5c06c5e74f7d238b5a684570f2632e6acfe) |
-| An heir receives 1 USDC, which opens a letter | [`481fbda3`](https://stellar.expert/explorer/testnet/tx/481fbda3f983bfc36340848179f82c497143a3a99e2882780c1a243b5961487e) |
-| An heir empties one of two pots, and the other keeps its money | [`4a85b245`](https://stellar.expert/explorer/testnet/tx/4a85b245ef6b1b7181573861110e624e294f6a56820934462a9094aa9b2eaa1b) |
+| A beneficiary receives 1 USDC after a lawyer confirms | [`7fc523f0`](https://stellar.expert/explorer/testnet/tx/7fc523f06dc65140f34d697fd534a5c06c5e74f7d238b5a684570f2632e6acfe) |
+| A beneficiary receives 1 USDC, which opens a letter | [`481fbda3`](https://stellar.expert/explorer/testnet/tx/481fbda3f983bfc36340848179f82c497143a3a99e2882780c1a243b5961487e) |
+| A beneficiary empties one of two funds, and the other keeps its money | [`4a85b245`](https://stellar.expert/explorer/testnet/tx/4a85b245ef6b1b7181573861110e624e294f6a56820934462a9094aa9b2eaa1b) |
+| The budget planner moves 40% of an income into a Rent fund | [`37c742de`](https://stellar.expert/explorer/testnet/tx/37c742dea1fa90f44a12c0a285bac751fcc8927a7cac789e1e89605659193fe9) |
 | A backup passkey checks in by itself | [`ab4d9908`](https://stellar.expert/explorer/testnet/tx/ab4d9908c327bb59fd1beeaa8b456e6d40855df0e969d4d4d7bffcad6071529a) |
 
 A [separate script](docs/evidence/testnet-claim.json) records six actions the contract refused, such as an
-heir transferring too early. All the recorded runs are in [`docs/evidence`](docs/evidence) and
+beneficiary transferring too early. All the recorded runs are in [`docs/evidence`](docs/evidence) and
 [status](docs/STATUS.md).
 
 ### Compare the deployed contract
@@ -201,9 +209,9 @@ Windows. A different Rust version or system may produce a different file.
 | Part | State | How it was tested |
 |---|---|---|
 | Policy contract | On testnet | 35 contract tests and a scripted testnet run |
-| Web app | Live at [legacyx.lifestyle](https://legacyx.lifestyle) | 18 browser tests on the live site and 147 unit tests |
+| Web app | Live at [legacyx.lifestyle](https://legacyx.lifestyle) | 152 unit tests and 19 browser tests. On this version 18 passed on a local build, and the letter, budget planner and home page tests passed on the live site |
 | Passkeys | Working | Chromium's virtual passkey device, and by hand on a phone |
-| Pots, letters and backup passkeys | Working | Browser tests on the live site. Not tried on real devices yet |
+| Budget planner, funds, letters and backup passkeys | Working | Browser tests on the live site. Not tried on real devices yet |
 | Email reminders | Working | A real reminder arrived after a check started by hand. The daily check hasn't been seen running by itself |
 | Email when a claim starts | Live | Tested with a stand-in for the email provider. Not yet seen in a real inbox |
 | Activity monitor, which would count the owner's other transactions | Not running | The contract supports one, with contract tests only |
@@ -220,7 +228,7 @@ deletes every plan. The full list is in the [threat model](docs/THREAT_MODEL.md#
 
 | Folder | What is in it |
 |---|---|
-| [`contracts/inheritance-policy`](contracts/inheritance-policy) | The contract that decides when an heir can receive money |
+| [`contracts/inheritance-policy`](contracts/inheritance-policy) | The contract that decides when a beneficiary can receive money |
 | [`apps/web`](apps/web) | The Next.js app and its server: relayer, invites, letters and reminders |
 | [`services/supabase`](services/supabase) | The database tables |
 | [`e2e`](e2e) | The scripted testnet run. It expects local tools and keys, and has only been run on Windows |
