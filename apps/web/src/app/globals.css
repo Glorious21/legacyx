@@ -76,17 +76,13 @@ strong { font-weight: 700; color: var(--text); }
 .top .nav-cta:hover { color: #0a0a0f; background: #fff; }
 @media (max-width: 26rem) { .top .nav-extra { display: none; } }
 
-.foot {
-  display: grid; gap: 2rem 4rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr)); align-items: start;
-  padding: 3.5rem var(--gutter); margin-top: 2rem;
-  border-top: 1px solid var(--border); color: var(--text); font-size: 0.9375rem;
-}
-.foot-about { display: grid; gap: 1rem; justify-items: start; }
-.foot-about p { max-width: 52ch; }
-.foot-links { display: grid; gap: 0.15rem; justify-items: start; }
+.foot { padding: 2.5rem var(--gutter) 1.75rem; margin-top: 2rem; border-top: 1px solid var(--border); font-size: 0.9375rem; }
+.foot-main, .foot-base { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; }
+.foot-main { gap: 1.25rem 3rem; }
+.foot-links { display: flex; flex-wrap: wrap; gap: 0.15rem 2rem; }
 .foot-links a { display: inline-block; padding: 0.35rem 0; color: var(--muted); text-decoration: none; }
 .foot-links a:hover { color: var(--text); }
-@media (min-width: 48rem) { .foot-links { justify-items: end; text-align: right; } }
+.foot-base { gap: 0.35rem 3rem; margin-top: 1.75rem; padding-top: 1.25rem; border-top: 1px solid var(--border); color: var(--muted); }
 
 /* ---------- Buttons ---------- */
 .button {
