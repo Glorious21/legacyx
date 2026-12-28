@@ -1,35 +1,67 @@
 "use client";
 import type { Status } from "@/lib/chain";
 import { dateTime, duration } from "@/lib/format";
-import type { Stage } from "@/lib/stage";
-import { Days } from "./Days";
+import { stageOf, type Stage } from "@/lib/stage";
+import { CountdownRing } from "./CountdownRing";
+import { StageTrack } from "./StageTrack";
 
-const QUIET = 40, WAITING = 20;
+export type Countdown = {
+  /** Seconds left in the wait that matters now, or 0 if nothing is being waited for. */
+  left: number;
+  /** Share of that wait still to go, from 0 to 1. */
+  share: number;
+  label: string;
+};
 
-export function dotsPassed(status: Status, now: number): number {
-  if (status.claimStartedAt !== null && status.transferFrom !== null) {
-    const length = Math.max(1, status.transferFrom - status.claimStartedAt);
-    return QUIET + WAITING * Math.min(1, Math.max(0, (now - status.claimStartedAt) / length));
+const share = (left: number, total: number) => (total > 0 ? Math.min(1, Math.max(0, left / total)) : 0);
+
+/** The wait that matters at this stage, for the ring on every plan page. */
+export function countdown(status: Status, now: number): Countdown {
+  const stage = stageOf(status, now);
+  const locked = status.unlockAt - now;
+  switch (stage) {
+    case "active": {
+      const left = status.silenceEndsAt - now;
+      return { left, share: share(left, status.silencePeriod), label: "until a claim can start" };
+    }
+    case "needs-lawyer": {
+      const left = status.silenceEndsAt + status.lawyerFallback - now;
+      return { left, share: share(left, status.lawyerFallback), label: "until a claim can start without the lawyer" };
+    }
+    case "waiting": {
+      const end = status.transferFrom ?? now;
+      const left = end - now;
+      return { left, share: share(left, end - (status.claimStartedAt ?? now)), label: "left to cancel the claim" };
+    }
+    case "ready":
+      return { left: 0, share: 0, label: "A claim can start" };
+    case "open":
+      return locked > 0
+        ? { left: locked, share: 1, label: "until the lock date" }
+        : { left: 0, share: 0, label: "The heir can receive" };
   }
-  return QUIET * Math.min(1, Math.max(0, (now - status.lastAlive) / status.silencePeriod));
 }
 
 export function PlanProgress({ status, now }: { status: Status; now: number }) {
+  const ring = countdown(status, now);
   return (
     <div className="progress">
-      <Days quiet={QUIET} waiting={WAITING} passed={dotsPassed(status, now)} columns={20} />
-      <dl>
-        <div><dt>Last check-in</dt><dd>{dateTime(status.lastAlive)}</dd></div>
-        <div>
-          <dt>A claim can start</dt>
-          <dd>
-            after {duration(status.silencePeriod)} without a check-in
-            {status.attester && `, once the lawyer confirms. If the lawyer never answers, ${duration(status.lawyerFallback)} later`}
-          </dd>
-        </div>
-        <div><dt>Time to cancel a claim</dt><dd>{duration(status.challengeWindow)}</dd></div>
-        {status.unlockAt > 0 && <div><dt>Locked until</dt><dd>{dateTime(status.unlockAt)}</dd></div>}
-      </dl>
+      <StageTrack stage={stageOf(status, now)} lawyer={status.attester !== null} />
+      <div className="progress-body">
+        <CountdownRing share={ring.share} value={ring.left > 0 ? duration(ring.left).split(" ").slice(0, 2).join(" ") : "Now"} label={ring.label} />
+        <dl>
+          <div><dt>Last check-in</dt><dd>{dateTime(status.lastAlive)}</dd></div>
+          <div>
+            <dt>A claim can start</dt>
+            <dd>
+              after {duration(status.silencePeriod)} without a check-in
+              {status.attester && `, once the lawyer confirms. If the lawyer never answers, ${duration(status.lawyerFallback)} later`}
+            </dd>
+          </div>
+          <div><dt>Time to cancel a claim</dt><dd>{duration(status.challengeWindow)}</dd></div>
+          {status.unlockAt > 0 && <div><dt>Locked until</dt><dd>{dateTime(status.unlockAt)}</dd></div>}
+        </dl>
+      </div>
     </div>
   );
 }

@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import type { Status } from "@/lib/chain";
 import { amount, duration, parseAmount } from "@/lib/format";
 import { stageOf } from "@/lib/stage";
-import { dotsPassed } from "@/components/PlanProgress";
+import { countdown } from "@/components/PlanProgress";
 
 const base: Status = {
   heirKey: null, attester: null, silencePeriod: 100, challengeWindow: 50, lawyerFallback: 200, unlockAt: 0,
@@ -20,12 +20,23 @@ describe("stageOf follows the contract at each boundary", () => {
   ] as const)("%#", (status, now, stage) => expect(stageOf(status, now)).toBe(stage));
 });
 
-it("dots fill the quiet time first, then the waiting period", () => {
-  expect(dotsPassed(base, 990)).toBe(0);
-  expect(dotsPassed(base, 1050)).toBe(20);
-  expect(dotsPassed(base, 5000)).toBe(40);
-  expect(dotsPassed(claimed, 1225)).toBe(50);
-  expect(dotsPassed(claimed, 9999)).toBe(60);
+describe("the ring counts down the wait that matters now", () => {
+  it("counts to the end of the quiet time", () => {
+    expect(countdown(base, 1050)).toEqual({ left: 50, share: 0.5, label: "until a claim can start" });
+  });
+  it("counts the lawyer's fallback while waiting for them", () => {
+    expect(countdown(withLawyer, 1150)).toMatchObject({ left: 150, share: 0.75 });
+  });
+  it("counts the time left to cancel a claim", () => {
+    expect(countdown(claimed, 1225)).toMatchObject({ left: 25, share: 0.5, label: "left to cancel the claim" });
+  });
+  it("has nothing to count once a claim can start or the money can move", () => {
+    expect(countdown(base, 1100)).toMatchObject({ left: 0, share: 0 });
+    expect(countdown(claimed, 1300)).toMatchObject({ left: 0, label: "The heir can receive" });
+  });
+  it("counts to the lock date if it outlasts every wait", () => {
+    expect(countdown({ ...claimed, unlockAt: 1400 }, 1300)).toMatchObject({ left: 100, label: "until the lock date" });
+  });
 });
 
 it.each([[0, "0 seconds"], [1, "1 second"], [60, "1 minute"], [3_661, "1 hour 1 minute"], [86_400, "1 day"],

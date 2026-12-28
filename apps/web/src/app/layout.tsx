@@ -3,6 +3,7 @@ import { Atkinson_Hyperlegible_Next } from "next/font/google";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { APP_URL } from "@/lib/config";
+import "../styles/tokens.css";
 import "./globals.css";
 
 const font = Atkinson_Hyperlegible_Next({ subsets: ["latin"], variable: "--font" });
@@ -22,16 +23,25 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         <a className="skip" href="#main">Skip to content</a>
         <header className="top">
           <Link href="/" className="brand">LegacyX</Link>
-          <nav aria-label="Main"><Link href="/plan">My plan</Link></nav>
+          <nav aria-label="Main">
+            <Link href="/#how" className="nav-extra">How it works</Link>
+            <Link href="/plan" className="nav-cta">My plan</Link>
+          </nav>
         </header>
         <main id="main">{children}</main>
         <footer className="foot">
-          <p>
-            LegacyX runs on Stellar’s test network with test money. It has not been audited. It is
-            not a will, and a lawyer’s confirmation here is not legal proof of death.
-          </p>
-          <p><Link href="/find">Chosen as an heir or lawyer? Find your plan</Link></p>
-          <p><a href="https://github.com/Glorious21/legacyx">Read the code</a></p>
+          <div className="foot-about">
+            <Link href="/" className="brand">LegacyX</Link>
+            <p>
+              LegacyX runs on Stellar’s test network with test money. It has not been audited. It is
+              not a will, and a lawyer’s confirmation here is not legal proof of death.
+            </p>
+          </div>
+          <nav aria-label="More" className="foot-links">
+            <Link href="/plan">My plan</Link>
+            <Link href="/find">Chosen as an heir or lawyer? Find your plan</Link>
+            <a href="https://github.com/Glorious21/legacyx">Read the code</a>
+          </nav>
         </footer>
       </body>
     </html>

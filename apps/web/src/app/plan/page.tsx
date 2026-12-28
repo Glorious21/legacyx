@@ -5,7 +5,7 @@ import { PotPlan } from "@/components/PotPlan";
 import { BackupPasskeys } from "@/components/BackupPasskeys";
 import { NewPot, PotList, potName, type PotNames } from "@/components/Pots";
 import { SignIn } from "@/components/SignIn";
-import { Button, ErrorNote } from "@/components/ui";
+import { Button, ErrorNote, Loading } from "@/components/ui";
 import type { Session } from "@/lib/passkey";
 import { loadPots, type Pot } from "@/lib/pots";
 import { loadPotNames, loadSaved, savePotNames, saveSession } from "@/lib/saved";
@@ -76,7 +76,7 @@ export default function PlanPage() {
     setSession(null);
   };
 
-  if (session === undefined) return <div className="page"><p role="status">Loading…</p></div>;
+  if (session === undefined) return <div className="page"><Loading /></div>;
   if (session === null || open === null) {
     return (
       <div className="page narrow">
@@ -89,7 +89,7 @@ export default function PlanPage() {
       </div>
     );
   }
-  if (wanted) return <div className="page"><p role="status">Opening the pot in your link…</p></div>;
+  if (wanted) return <div className="page"><Loading label="Opening the pot in your link…" /></div>;
   const others = pots.filter((pot) => pot.account !== selected);
   return (
     <div className="page">

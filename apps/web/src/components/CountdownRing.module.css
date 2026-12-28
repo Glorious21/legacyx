@@ -1,0 +1,16 @@
+.ring { position: relative; width: min(100%, 13rem); aspect-ratio: 1; flex: none; }
+.ring svg { width: 100%; height: 100%; rotate: -90deg; overflow: visible; }
+.track, .left { fill: none; stroke-width: 9; }
+.track { stroke: rgb(255 255 255 / 0.14); }
+.left {
+  stroke: var(--lamp); stroke-linecap: round;
+  filter: drop-shadow(0 0 0.35rem var(--lamp-glow));
+  transition: stroke-dashoffset 1s linear;
+}
+.text {
+  position: absolute; inset: 14%; display: grid; place-content: center; justify-items: center;
+  text-align: center; line-height: 1.1;
+}
+.number { font-size: 2.75rem; font-weight: 800; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
+.unit { font-size: 1.0625rem; font-weight: 700; }
+.label { margin-top: 0.35rem; font-size: 0.8125rem; color: var(--on-dark-quiet); max-width: 11ch; }

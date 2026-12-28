@@ -8,7 +8,7 @@ import { EMPTY_DRAFT, loadDraft, saveDraft, type Draft } from "@/lib/saved";
 import { Dashboard } from "./Dashboard";
 import { Money, type Shortcut } from "./Money";
 import { PlanSetup } from "./PlanSetup";
-import { Button, ErrorNote, type Outcome } from "./ui";
+import { Button, ErrorNote, Loading, type Outcome } from "./ui";
 
 type Props = {
   /** The owner's passkey, with this pot's account. */
@@ -62,7 +62,7 @@ export function PotPlan({ session, draftKey, shortcuts, onChanged }: Props) {
   if (plan === undefined) {
     return error
       ? <><ErrorNote>{error}</ErrorNote><Button onClick={load}>Try again</Button></>
-      : <p role="status">Loading your plan…</p>;
+      : <Loading label="Loading your plan…" />;
   }
   if (plan === null) {
     return (

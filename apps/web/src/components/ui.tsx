@@ -20,7 +20,17 @@ export function Button({ children, onClick, working, disabled, kind = "primary" 
   );
 }
 
-export const ErrorNote = ({ children }: { children: string | null }) => (
+/** A placeholder in the shape of the page, while it loads. The label is read out, not shown. */
+export const Loading = ({ label = "Loading…" }: { label?: string }) => (
+  <div className="loading" role="status">
+    <span className="visually-hidden">{label}</span>
+    <div className="skeleton card" aria-hidden="true" />
+    <div className="skeleton line" aria-hidden="true" />
+    <div className="skeleton line short" aria-hidden="true" />
+  </div>
+);
+
+export const ErrorNote =({ children }: { children: string | null }) => (
   <div role="alert">{children && <p className="note bad">{children}</p>}</div>
 );
 
