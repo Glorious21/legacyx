@@ -225,6 +225,16 @@ It would first need an independent audit, separate keys for each job the server 
 limits, and a test of claims after months of silence. Testnet itself is wiped a few times a year, which
 deletes every plan. The full list is in the [threat model](docs/THREAT_MODEL.md#limits-of-this-version).
 
+### What's next
+
+None of this is built yet.
+
+- **Quantum-resistant signers.** A plan may need to stay safe for decades, so owners and beneficiaries should be able
+  to add a signer that a quantum computer can't break. Stellar now supports these on contract accounts.
+- **Cash for the beneficiary.** A ramp would let them turn USDC into local money without learning about crypto. We
+  haven't chosen a provider or checked which countries each one covers.
+- **An independent audit**, before any real money.
+
 ## Code map
 
 | Folder | What is in it |
