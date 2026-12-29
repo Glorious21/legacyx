@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { BUSY, retryWhileBusy, type Clock } from "@/lib/server/retry";
+import { BUSY, busyIfQueueFull, retryWhileBusy, type Clock } from "@/lib/retry";
 
 function fakeClock(): Clock & { pauses: number[] } {
   let time = 0;
@@ -31,4 +31,20 @@ test("never repeats a call that failed for another reason", async () => {
   const refused = retryWhileBusy(async () => { calls++; throw new Error("refused"); }, 60_000, fakeClock());
   await expect(refused).rejects.toThrow("refused");
   expect(calls).toBe(1);
+});
+
+test("asks again when the RPC server's queue is full", async () => {
+  let calls = 0;
+  const simulate = async () => {
+    if (++calls < 3) throw { code: -32004, message: "preflight queue full; retry later" };
+    return "simulated";
+  };
+  expect(await retryWhileBusy(() => simulate().catch(busyIfQueueFull), 20_000, fakeClock())).toBe("simulated");
+  expect(calls).toBe(3);
+});
+
+test("passes on every other RPC error", () => {
+  const other = { code: -32602, message: "invalid parameters" };
+  expect(() => busyIfQueueFull(other)).toThrow(expect.objectContaining(other));
+  expect(() => busyIfQueueFull(new Error("offline"))).toThrow("offline");
 });
