@@ -1,8 +1,8 @@
-![LegacyX: build your wealth, own your future, leave your legacy](docs/images/banner.png)
+[![The LegacyX home page: "Build it. Own it. Pass it on." beside four metal cards, one for each fund](docs/images/home.png)](https://legacyx.lifestyle)
 
 # LegacyX
 
-**Build your wealth. Own your future. Leave your legacy.**
+**Build it. Own it. Pass it on.**
 
 LegacyX lets you split your income into funds on Stellar that only your passkey can open, and choose who
 receives each one if you stop checking in.
@@ -66,7 +66,17 @@ stateDiagram-v2
     Open --> [*]: beneficiary receives the USDC
 ```
 
-![The LegacyX home page, with an example plan you can move through day by day](docs/images/home.png)
+### What it looks like
+
+Both pictures are from the live site, with test money.
+
+**Split an income into funds.** Each move is a real testnet transaction, signed with the owner's passkey.
+
+![The money page: 40% of an income moved into Rent, 25% into Savings, and the rest left in the main fund](docs/images/money.png)
+
+**Name a beneficiary, then check in.** The plan counts down to the day a claim could start.
+
+![The plan page: the owner is checked in, with 90 days until a claim can start and an "I'm still here" button](docs/images/plan.png)
 
 ### What else it does
 
@@ -210,7 +220,7 @@ Windows. A different Rust version or system may produce a different file.
 | Part | State | How it was tested |
 |---|---|---|
 | Policy contract | On testnet | 35 contract tests and a scripted testnet run |
-| Web app | Live at [legacyx.lifestyle](https://legacyx.lifestyle) | 157 unit tests and 19 browser tests. All 19 passed on 28 December: 18 on a local build, and the letter test, which needs a database, on the live site. After a later fix to the phone layout, five were run again and passed |
+| Web app | Live at [legacyx.lifestyle](https://legacyx.lifestyle) | 157 unit tests and 19 browser tests. All 19 passed on the live site on 29 December. Two of them needed a second run: one page stalled, and one check came too late, on a busy laptop. The film was added to the home page after that |
 | Passkeys | Working | Chromium's virtual passkey device, and by hand on a phone |
 | Budget planner, funds, letters and backup passkeys | Working | Browser tests on the live site. Not tried on real devices yet |
 | Email reminders | Working | A real reminder arrived after a check started by hand. The daily check hasn't been seen running by itself |
@@ -243,7 +253,7 @@ None of this is built yet.
 | [`apps/web`](apps/web) | The Next.js app and its server: relayer, invites, letters and reminders |
 | [`services/supabase`](services/supabase) | The database tables |
 | [`e2e`](e2e) | The scripted testnet run. It expects local tools and keys, and has only been run on Windows |
-| [`video`](video) | The source of the demo film, which is recorded from the live site |
+| [`video`](video) | The source of [the film](https://youtu.be/i8VsH6h7T7o), which uses recordings of the live site |
 | [`docs`](docs) | [Threat model](docs/THREAT_MODEL.md), [decisions](docs/DECISIONS.md), [status](docs/STATUS.md) and evidence |
 
 Read these first: [`lib.rs`](contracts/inheritance-policy/src/lib.rs), [`chain.ts`](apps/web/src/lib/chain.ts),
