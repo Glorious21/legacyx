@@ -141,7 +141,7 @@ The database tables are in [`services/supabase`](services/supabase).
 
 ```bash
 npm run typecheck                    # in apps/web
-npm test                             # 155 unit tests
+npm test                             # 157 unit tests
 npx playwright install chromium      # once
 npm run build && npm run test:e2e    # browser tests, using real testnet transactions
 ```
@@ -210,7 +210,7 @@ Windows. A different Rust version or system may produce a different file.
 | Part | State | How it was tested |
 |---|---|---|
 | Policy contract | On testnet | 35 contract tests and a scripted testnet run |
-| Web app | Live at [legacyx.lifestyle](https://legacyx.lifestyle) | 155 unit tests and 19 browser tests. All 19 passed on 28 December: 18 on a local build, and the letter test, which needs a database, on the live site. After a later fix to the phone layout, five were run again and passed |
+| Web app | Live at [legacyx.lifestyle](https://legacyx.lifestyle) | 157 unit tests and 19 browser tests. All 19 passed on 28 December: 18 on a local build, and the letter test, which needs a database, on the live site. After a later fix to the phone layout, five were run again and passed |
 | Passkeys | Working | Chromium's virtual passkey device, and by hand on a phone |
 | Budget planner, funds, letters and backup passkeys | Working | Browser tests on the live site. Not tried on real devices yet |
 | Email reminders | Working | A real reminder arrived after a check started by hand. The daily check hasn't been seen running by itself |

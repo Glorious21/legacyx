@@ -11,10 +11,13 @@ import {
 import { ChainError, messageFor, policyErrorCode } from "./errors";
 import { signDigest, type Session } from "./passkey";
 import type { PlanRef } from "./invite-types";
+import { BUSY, busyIfQueueFull, retryWhileBusy } from "./retry";
 
 const server = new rpc.Server(RPC_URL);
 /** About five minutes. Long enough for a slow passkey prompt. */
 const SIGNATURE_LEDGERS = 60;
+/** How long to keep asking a busy RPC server before telling the person. */
+const MAX_WAIT_MS = 20_000;
 
 type Call = { contract: string; method: string; args: xdr.ScVal[] };
 
@@ -23,7 +26,10 @@ async function simulate({ contract, method, args }: Call) {
   const tx = new TransactionBuilder(new Account(RELAYER, "0"), {
     fee: BASE_FEE, networkPassphrase: NETWORK,
   }).addOperation(operation).setTimeout(60).build();
-  const sim = await server.simulateTransaction(tx);
+  const sim = await retryWhileBusy(
+    () => server.simulateTransaction(tx).catch(busyIfQueueFull), Date.now() + MAX_WAIT_MS);
+  // Not a ChainError: that would mean the contracts refused, and callers read it as "no such account".
+  if (sim === BUSY) throw new Error("The network is busy. Nothing was changed. Try again in a moment.");
   if (rpc.Api.isSimulationError(sim)) {
     const code = policyErrorCode(sim.events);
     throw new ChainError(messageFor(code), code);

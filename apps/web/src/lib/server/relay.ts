@@ -9,10 +9,10 @@ import {
   accountAddress, accountSalt, accountWasmHash, addr, credentialIdOf, i128, map, passkeySigner, vec,
 } from "../encoding";
 import { ChainError, messageFor, policyErrorCode } from "../errors";
+import { BUSY, busyIfQueueFull, retryWhileBusy } from "../retry";
 import { channelKeys, withChannel } from "./channels";
 import { confirm, networkLookups } from "./confirm";
 import { checkAuth, checkCall, RelayRefused } from "./relay-guard";
-import { BUSY, retryWhileBusy } from "./retry";
 
 const server = new rpc.Server(RPC_URL);
 /**
@@ -27,8 +27,6 @@ const LIFETIME_SECONDS = 30;
 const MAX_FEE = 50_000_000n;
 /** Leaves time to confirm the transaction within the routes' 120 second limit. */
 const MAX_WAIT_MS = 60_000;
-/** The public RPC server's "retry later" answer. */
-const RPC_QUEUE_FULL = -32004;
 const FAUCET_URL = "https://friendbot.stellar.org";
 
 function relayer(): Keypair {
@@ -69,10 +67,7 @@ async function trySend(
     .addOperation(operation)
     .setTimeout(LIFETIME_SECONDS)
     .build();
-  const sim = await server.simulateTransaction(tx).catch((err: unknown): typeof BUSY => {
-    if ((err as { code?: number }).code === RPC_QUEUE_FULL) return BUSY;
-    throw err;
-  });
+  const sim = await server.simulateTransaction(tx).catch(busyIfQueueFull);
   if (sim === BUSY) return BUSY;
   if (rpc.Api.isSimulationError(sim)) {
     const code = policyErrorCode(sim.events);

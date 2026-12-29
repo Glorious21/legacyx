@@ -1,6 +1,13 @@
-import "server-only";
-
 export const BUSY = Symbol("busy");
+
+/** What Stellar's RPC server answers when too many simulations are waiting. Nothing has run, so asking again is safe. */
+const RPC_QUEUE_FULL = -32004;
+
+/** For `.catch()` on a simulation. The Stellar SDK throws the server's answer as it is, not as an Error. */
+export function busyIfQueueFull(err: unknown): typeof BUSY {
+  if ((err as { code?: number } | null)?.code === RPC_QUEUE_FULL) return BUSY;
+  throw err;
+}
 
 export type Clock = { now: () => number; sleep: (ms: number) => Promise<void>; random: () => number };
 
@@ -12,7 +19,7 @@ const realClock: Clock = {
 
 /**
  * Repeats `attempt` while it answers BUSY, and answers BUSY itself once `deadline` passes.
- * The pause is random so that servers sharing the relayer don't keep colliding.
+ * The pause is random so that callers sharing a relayer or an RPC server don't keep colliding.
  */
 export async function retryWhileBusy<T>(
   attempt: () => Promise<T | typeof BUSY>, deadline: number, clock: Clock = realClock,
