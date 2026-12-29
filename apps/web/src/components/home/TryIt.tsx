@@ -1,17 +1,21 @@
 import Link from "next/link";
 import { DEMO_VIDEO_ID } from "@/lib/config";
 
-/** The demo video once there is one. Until then, how to run a whole claim yourself. */
+/** The film. YouTube won't play without knowing which site it's on, and the rest of the site sends no referrer. */
+export function Film() {
+  if (!DEMO_VIDEO_ID) return null;
+  return (
+    <section className="band video">
+      <h2>Watch the film</h2>
+      <iframe src={`https://www.youtube-nocookie.com/embed/${DEMO_VIDEO_ID}`} title="The LegacyX film"
+        loading="lazy" referrerPolicy="strict-origin-when-cross-origin" allow="fullscreen; encrypted-media; picture-in-picture"
+        allowFullScreen />
+    </section>
+  );
+}
+
+/** How to run a whole claim yourself. */
 export function TryIt() {
-  if (DEMO_VIDEO_ID) {
-    return (
-      <section className="band video">
-        <h2>Watch a claim from start to finish</h2>
-        <iframe src={`https://www.youtube-nocookie.com/embed/${DEMO_VIDEO_ID}`} title="LegacyX demo video"
-          loading="lazy" allowFullScreen />
-      </section>
-    );
-  }
   return (
     <section className="band split">
       <h2>See a whole claim in three minutes</h2>

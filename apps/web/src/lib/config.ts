@@ -9,8 +9,8 @@ export const ACCOUNT_WASM = "c514d35ea67eaea9bfc1fb3327854c0c06111bc1ddebd4fe217
 /** The site's main address, such as https://legacyx.lifestyle. Empty in local development. */
 export const APP_URL = process.env.NEXT_PUBLIC_APP_URL ?? "";
 
-/** The part of the YouTube address after "v=". Empty until the demo is recorded. */
-export const DEMO_VIDEO_ID: string = "";
+/** The part of the film's YouTube address after "v=". Empty shows no film. */
+export const DEMO_VIDEO_ID: string = "i8VsH6h7T7o";
 /** An heir receiving testnet USDC on the live site. Listed in docs/evidence/usdc-claim.json. */
 export const EXAMPLE_CLAIM = "eab00266b9f24c59fb83d044f23b9dad0476709b330f0311a5e9774218ec8ad7";
 

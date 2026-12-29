@@ -7,7 +7,7 @@
 LegacyX lets you split your income into funds on Stellar that only your passkey can open, and choose who
 receives each one if you stop checking in.
 
-**[Try it live](https://legacyx.lifestyle)** · [Run it locally](#how-to-run) · [Check the proof](#proof) · [Threat model](docs/THREAT_MODEL.md)
+**[Try it live](https://legacyx.lifestyle)** · **[Watch the film](https://youtu.be/i8VsH6h7T7o)** (1:45) · [Run it locally](#how-to-run) · [Check the proof](#proof) · [Threat model](docs/THREAT_MODEL.md)
 
 **Testnet only. Not audited. Do not use it with real money.** LegacyX is not a will, and a lawyer's
 confirmation in the app is not legal proof of anything.
