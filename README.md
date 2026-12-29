@@ -27,12 +27,21 @@ Built for **Stellar Hacks: Full Orbit**, 27 to 29 December 2026.
 
 ## The problem
 
-Money you hold yourself has one key, and that key is yours. If you can no longer act for yourself, your family may
-know the money exists and still have no way to reach it.
+**Money comes in, and it goes out without a plan.** Payday arrives, everything sits in one balance, and rent,
+savings and school fees all compete with today's spending. A budget in a notebook or a spreadsheet is only a
+list. It doesn't move the money or keep it apart, so a year can pass with plenty earned and little built.
 
-Each way around this has a cost. Share the seed phrase, and whoever has it can spend today. Write it
-down, and it can be found too early or never. Leave the money with an exchange, and you no longer hold
-it yourself.
+**And if something happens to you, the money can be stuck.** When you hold your own money, one key opens it,
+and that key is yours. If your account goes quiet for months, nobody checks on you, and the people you were
+building for may have no way to reach it.
+
+**The usual answers solve only part of this.** A budgeting app plans your money but can't pass it on. Sharing
+your seed phrase lets someone spend everything today. Writing it down means it may be found too early or
+never. Leaving the money with an exchange means you no longer hold it yourself.
+
+**LegacyX does both in one place.** You set each payday aside in separate funds for what matters, and only you
+can open them. You also choose who receives a fund. If you stop checking in for as long as you chose, that
+person can claim it after a waiting period, and you can cancel the claim if you're still here.
 
 ## How it works
 
